@@ -1,4 +1,6 @@
 import * as React from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Delete02Icon } from '@hugeicons/core-free-icons'
 import preview from '../../../../../.storybook/preview'
 import { expect, fn } from 'storybook/test'
 import {
@@ -7,71 +9,22 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from '@/components/ui/empty'
+import { CartSummary, type CartSummaryProps } from './cart-summary'
 import {
-  CartSummary,
-  type CartItem,
-  type CartSummaryProps,
-  type CartTotals,
-} from './cart-summary'
+  cartItems,
+  labels,
+  longItems,
+  totalsFor,
+} from './cart-summary-fixtures'
 
 const checkoutSpy = fn()
+const promoSpy = fn()
 
-const labels = {
-  subtotal: 'Subtotal',
-  shipping: 'Shipping',
-  tax: 'Tax',
-  total: 'Total',
-  remove: 'Remove',
-  decreaseQuantity: (name: string) => `Decrease quantity for ${name}`,
-  increaseQuantity: (name: string) => `Increase quantity for ${name}`,
-}
-
-const currency = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-})
-
-function CartArt({ label }: { label: string }) {
-  return (
-    <div className="flex size-full items-center justify-center bg-gradient-to-br from-muted to-secondary text-sm font-medium text-muted-foreground/70">
-      {label}
-    </div>
-  )
-}
-
-const cartItems: CartItem[] = [
-  {
-    id: 'headphones',
-    name: 'Studio Headphones',
-    variant: 'Graphite',
-    price: '$129',
-    quantity: 1,
-    image: <CartArt label="SH" />,
-  },
-  {
-    id: 'keyboard',
-    name: 'Mechanical Keyboard',
-    variant: 'Tactile switches',
-    price: '$89',
-    quantity: 2,
-    image: <CartArt label="MK" />,
-  },
-]
-
-function totalsFor(items: CartItem[]): CartTotals {
-  const subtotal = items.reduce(
-    (total, item) =>
-      total + Number(item.price.replace(/[^0-9.]/g, '')) * item.quantity,
-    0,
-  )
-  const tax = 24.56
-
-  return {
-    subtotal: currency.format(subtotal),
-    shipping: 'Free',
-    tax: currency.format(tax),
-    total: currency.format(subtotal + tax),
-  }
+const promo = {
+  label: 'Promo code',
+  placeholder: 'Enter code',
+  actionLabel: 'Apply',
+  onApply: (code: string) => promoSpy(code),
 }
 
 function CartWithState(args: CartSummaryProps) {
@@ -110,6 +63,8 @@ const meta = preview.meta({
     checkoutAction: { label: 'Proceed to checkout', href: '#checkout' },
     continueAction: { label: 'Continue shopping', href: '#shop' },
     labels,
+    layout: 'single',
+    promoPlacement: 'summary',
   },
   render: (args) => <CartWithState {...args} />,
 })
@@ -179,6 +134,66 @@ export const WithCheckoutCallback = meta.story({
       canvas.getByRole('link', { name: 'Proceed to checkout' }),
     )
     await expect(checkoutSpy).toHaveBeenCalledOnce()
+  },
+})
+
+export const SplitWithPromo = meta.story({
+  args: {
+    layout: 'split',
+    title: 'Your cart',
+    summaryTitle: 'Summary',
+    promo,
+    items: cartItems,
+  },
+  play: async ({ canvas, userEvent }) => {
+    promoSpy.mockClear()
+    const input = canvas.getByLabelText('Promo code')
+    await userEvent.type(input, 'SPRING10')
+    await userEvent.click(canvas.getByRole('button', { name: 'Apply' }))
+    await expect(promoSpy).toHaveBeenCalledOnce()
+    await expect(promoSpy).toHaveBeenCalledWith('SPRING10')
+  },
+})
+
+export const SplitWithSeparatePromo = meta.story({
+  args: {
+    layout: 'split',
+    title: 'Your cart',
+    summaryTitle: 'Summary',
+    promoPlacement: 'separate',
+    promo: { ...promo, title: 'Discount' },
+    removeIcon: <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} />,
+    items: cartItems,
+  },
+})
+
+export const WithoutContinueAction = meta.story({
+  args: {
+    layout: 'split',
+    title: 'Your cart',
+    summaryTitle: 'Summary',
+    continueAction: undefined,
+    items: cartItems,
+  },
+})
+
+export const PlainLayout = meta.story({
+  name: 'Plain',
+  args: {
+    layout: 'plain',
+    title: 'Your cart',
+    promo,
+    items: cartItems,
+  },
+})
+
+export const LongContent = meta.story({
+  args: {
+    layout: 'split',
+    title: 'Your cart',
+    summaryTitle: 'Summary',
+    promo: { ...promo, title: 'Discount' },
+    items: longItems,
   },
 })
 

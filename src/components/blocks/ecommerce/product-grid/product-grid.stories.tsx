@@ -6,58 +6,12 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from '@/components/ui/empty'
-import { ProductGrid, type ProductItem } from './product-grid'
+import { ProductGrid } from './product-grid'
+import { longProducts, products, richProducts } from './product-grid-fixtures'
 
 const addToCart = fn()
-
-function ProductArt({ label }: { label: string }) {
-  return (
-    <div className="flex size-full items-center justify-center bg-gradient-to-br from-muted to-secondary">
-      <span className="font-heading text-2xl font-semibold text-muted-foreground/60">
-        {label}
-      </span>
-    </div>
-  )
-}
-
-const products: ProductItem[] = [
-  {
-    id: 'headphones',
-    name: 'Studio Headphones',
-    category: 'Audio',
-    price: '$129',
-    image: <ProductArt label="SH" />,
-    href: '#studio-headphones',
-    action: { label: 'Add to cart', href: '#cart' },
-  },
-  {
-    id: 'keyboard',
-    name: 'Mechanical Keyboard',
-    category: 'Accessories',
-    price: '$89',
-    image: <ProductArt label="MK" />,
-    href: '#mechanical-keyboard',
-    action: { label: 'Add to cart', href: '#cart' },
-  },
-  {
-    id: 'lamp',
-    name: 'Desk Lamp',
-    category: 'Office',
-    price: '$64',
-    image: <ProductArt label="DL" />,
-    href: '#desk-lamp',
-    action: { label: 'Add to cart', href: '#cart' },
-  },
-  {
-    id: 'stand',
-    name: 'Laptop Stand',
-    category: 'Office',
-    price: '$54',
-    image: <ProductArt label="LS" />,
-    href: '#laptop-stand',
-    action: { label: 'Add to cart', href: '#cart' },
-  },
-]
+const previousPage = fn()
+const nextPage = fn()
 
 const meta = preview.meta({
   title: 'Blocks/E-Commerce/Product List/Product Grid',
@@ -70,6 +24,7 @@ const meta = preview.meta({
     description: 'Thoughtfully designed accessories for a focused desk setup.',
     products: products.slice(0, 3),
     columns: 'three',
+    variant: 'default',
     align: 'left',
   },
 })
@@ -129,11 +84,60 @@ export const WithoutMedia = meta.story({
   },
 })
 
+export const Plain = meta.story({
+  args: {
+    title: 'Summer collection',
+    eyebrow: undefined,
+    description: undefined,
+    columns: 'four',
+    variant: 'plain',
+    products: richProducts,
+    controls: {
+      previousLabel: 'Previous products',
+      nextLabel: 'Next products',
+      onPrevious: () => previousPage(),
+      onNext: () => nextPage(),
+      disablePrevious: true,
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    previousPage.mockClear()
+    nextPage.mockClear()
+    const previous = canvas.getByRole('button', {
+      name: 'Previous products',
+    })
+    await expect(previous).toBeDisabled()
+    await userEvent.click(canvas.getByRole('button', { name: 'Next products' }))
+    await expect(nextPage).toHaveBeenCalledOnce()
+    await expect(previousPage).not.toHaveBeenCalled()
+  },
+})
+
 export const Centered = meta.story({
   args: {
     align: 'center',
-    columns: 'two',
-    products: products.slice(0, 2),
+    variant: 'centered',
+    columns: 'three',
+    products: richProducts.slice(0, 3),
+  },
+})
+
+export const Detailed = meta.story({
+  args: {
+    variant: 'detailed',
+    columns: 'four',
+    products: richProducts,
+  },
+})
+
+export const LongContent = meta.story({
+  args: {
+    title: 'New arrivals for the long working week',
+    description:
+      'A complete collection of accessories tested across desks, studios, and home offices for every season.',
+    variant: 'plain',
+    columns: 'three',
+    products: longProducts,
   },
 })
 

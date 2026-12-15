@@ -1,29 +1,21 @@
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Tick02Icon } from '@hugeicons/core-free-icons'
 import preview from '../../../../../.storybook/preview'
 import { expect, fn } from 'storybook/test'
-import { ProductDetails, type ProductImage } from './product-details'
+import { ProductDetails } from './product-details'
+import {
+  breadcrumbs,
+  featureIcon,
+  images,
+  InteractiveDetails,
+  longContent,
+  options,
+  questions,
+  rating,
+  sections,
+} from './product-details-fixtures'
 
 const addToCart = fn()
-
-function GalleryArt({ label }: { label: string }) {
-  return (
-    <div className="flex size-full items-center justify-center bg-gradient-to-br from-muted to-secondary">
-      <span className="font-heading text-4xl font-semibold text-muted-foreground/60">
-        {label}
-      </span>
-    </div>
-  )
-}
-
-const images: ProductImage[] = [
-  {
-    alt: 'Studio Headphones front view',
-    content: <GalleryArt label="Front" />,
-  },
-  { alt: 'Studio Headphones side view', content: <GalleryArt label="Side" /> },
-  { alt: 'Studio Headphones folded', content: <GalleryArt label="Folded" /> },
-]
+const galleryPrevious = fn()
+const galleryNext = fn()
 
 const meta = preview.meta({
   title: 'Blocks/E-Commerce/Product Details/Product Details',
@@ -42,10 +34,10 @@ const meta = preview.meta({
       'Detachable braided cable',
       'Two-year limited warranty',
     ],
-    featureIcon: (
-      <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-4" />
-    ),
-    images,
+    featureIcon,
+    images: images.slice(0, 3),
+    layout: 'split',
+    thumbnailPosition: 'below',
     primaryAction: { label: 'Add to cart', href: '#cart' },
     secondaryAction: { label: 'View specifications', href: '#specs' },
   },
@@ -102,4 +94,141 @@ export const WithoutSecondaryAction = meta.story({
   args: {
     secondaryAction: undefined,
   },
+})
+
+export const WithOptionsAndBreadcrumbs = meta.story({
+  args: {
+    breadcrumbs,
+    rating,
+    options,
+    sections,
+    images: images.slice(0, 4),
+  },
+  render: (args) => <InteractiveDetails {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    const decrease = canvas.getByRole('button', {
+      name: 'Decrease quantity',
+    })
+    await expect(decrease).toBeDisabled()
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Increase quantity' }),
+    )
+    await expect(canvas.getByText('2')).toBeVisible()
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Increase quantity' }),
+    )
+    await expect(canvas.getByText('3')).toBeVisible()
+    const medium = canvas.getByRole('button', { name: 'M' })
+    const large = canvas.getByRole('button', { name: 'L' })
+    await userEvent.click(medium)
+    await expect(medium).toHaveAttribute('aria-pressed', 'true')
+    await expect(large).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(canvas.getByRole('button', { name: 'Black' }))
+    await expect(canvas.getByRole('button', { name: 'Black' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Composition & care' }),
+    )
+    await expect(
+      canvas.getByRole('button', { name: 'Composition & care' }),
+    ).toHaveAttribute('aria-expanded', 'true')
+  },
+})
+
+export const SideThumbnails = meta.story({
+  args: {
+    thumbnailPosition: 'side',
+    rating,
+    options,
+    images: images.slice(0, 4),
+  },
+  play: async ({ canvas, userEvent }) => {
+    const second = canvas.getByRole('button', {
+      name: /show image 2: studio headphones side view/i,
+    })
+    await userEvent.click(second)
+    await expect(
+      canvas.getByRole('img', { name: 'Studio Headphones side view' }),
+    ).toHaveAttribute('data-index', '1')
+  },
+})
+
+export const OverviewLayout = meta.story({
+  name: 'Overview',
+  args: {
+    layout: 'overview',
+    rating,
+    options,
+    images: images.slice(0, 4),
+  },
+  render: (args) => <InteractiveDetails {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'M' }))
+    await expect(canvas.getByRole('button', { name: 'M' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expect(
+      canvas.getByRole('img', { name: 'Studio Headphones detail' }),
+    ).toBeVisible()
+  },
+})
+
+export const ShowcaseWithQuestions = meta.story({
+  args: {
+    rating,
+    images: images.slice(0, 4),
+    questions,
+    galleryNavigation: {
+      previousLabel: 'Previous image',
+      nextLabel: 'Next image',
+      onPrevious: () => galleryPrevious(),
+      onNext: () => galleryNext(),
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    galleryPrevious.mockClear()
+    galleryNext.mockClear()
+    const main = canvas.getByRole('img', {
+      name: 'Studio Headphones front view',
+    })
+    await userEvent.click(canvas.getByRole('button', { name: 'Next image' }))
+    await expect(main).toHaveAttribute('data-index', '1')
+    await expect(main).toHaveAccessibleName('Studio Headphones side view')
+    await expect(galleryNext).toHaveBeenCalledOnce()
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Previous image' }),
+    )
+    await expect(main).toHaveAttribute('data-index', '0')
+    await expect(galleryPrevious).toHaveBeenCalledOnce()
+  },
+})
+
+export const TriptychLayout = meta.story({
+  name: 'Triptych',
+  args: {
+    layout: 'triptych',
+    rating,
+    options,
+    images: images.slice(0, 1),
+    questions,
+  },
+  render: (args) => <InteractiveDetails {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'XL' }))
+    await expect(canvas.getByRole('button', { name: 'XL' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Increase quantity' }),
+    )
+    await expect(canvas.getByText('2')).toBeVisible()
+  },
+})
+
+export const LongContent = meta.story({
+  args: longContent,
 })

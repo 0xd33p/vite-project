@@ -4,19 +4,8 @@ import { cn } from 'cn'
 import { BlockUiContext } from '@/components/block-ui-context'
 import { Container } from '@/components/layout/container'
 import { Section } from '@/components/layout/section'
-import type { BlockAction } from '../../types'
-
-type ProductItem = {
-  id?: string
-  name: string
-  category?: string
-  price: string
-  compareAtPrice?: string
-  badge?: string
-  image?: React.ReactNode
-  href?: string
-  action?: BlockAction
-}
+import { ProductCard } from './product-card'
+import type { ProductCardVariant, ProductItem } from './types'
 
 const productGridVariants = cva('grid gap-6', {
   variants: {
@@ -31,6 +20,15 @@ const productGridVariants = cva('grid gap-6', {
   },
 })
 
+type ProductGridControls = {
+  previousLabel: string
+  nextLabel: string
+  onPrevious?: () => void
+  onNext?: () => void
+  disablePrevious?: boolean
+  disableNext?: boolean
+}
+
 type ProductGridProps = Omit<
   React.ComponentProps<'section'>,
   'title' | 'children'
@@ -40,7 +38,9 @@ type ProductGridProps = Omit<
     title: string
     description?: string
     products: ProductItem[]
+    variant?: ProductCardVariant
     align?: 'left' | 'center'
+    controls?: ProductGridControls
     emptyState?: React.ReactNode
   }
 
@@ -51,25 +51,20 @@ function ProductGrid({
   description,
   products,
   columns,
+  variant = 'default',
   align = 'left',
+  controls,
   emptyState,
   ...props
 }: ProductGridProps) {
-  const {
-    Badge,
-    buttonVariants,
-    Card,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-  } = React.useContext(BlockUiContext)
+  const { Badge, Button } = React.useContext(BlockUiContext)
   const centered = align === 'center'
 
   return (
     <Section
       data-slot="product-grid"
       data-align={align}
+      data-variant={variant}
       className={className}
       {...props}
     >
@@ -93,70 +88,44 @@ function ProductGrid({
           {products.length === 0 ? (
             emptyState
           ) : (
-            <div className={cn(productGridVariants({ columns }))}>
-              {products.map((product, index) => (
-                <Card
-                  key={`${product.name}-${index}`}
-                  data-slot="product-card"
-                  className={cn('h-full', product.image && 'pt-0')}
+            <>
+              <div className={cn(productGridVariants({ columns }))}>
+                {products.map((product, index) => (
+                  <ProductCard
+                    key={`${product.name}-${index}`}
+                    product={product}
+                    variant={variant}
+                  />
+                ))}
+              </div>
+              {controls ? (
+                <div
+                  data-slot="product-grid-controls"
+                  className="flex items-center gap-2"
                 >
-                  {product.image ? (
-                    <div
-                      data-slot="product-media"
-                      className="aspect-[4/3] w-full overflow-hidden bg-muted"
-                    >
-                      {product.image}
-                    </div>
-                  ) : null}
-                  <CardHeader className="flex-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex flex-col gap-1">
-                        {product.category ? (
-                          <CardDescription>{product.category}</CardDescription>
-                        ) : null}
-                        <CardTitle>
-                          {product.href ? (
-                            <a href={product.href} className="hover:underline">
-                              {product.name}
-                            </a>
-                          ) : (
-                            product.name
-                          )}
-                        </CardTitle>
-                      </div>
-                      {product.badge ? (
-                        <Badge variant="secondary">{product.badge}</Badge>
-                      ) : null}
-                    </div>
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-heading text-lg font-semibold">
-                        {product.price}
-                      </span>
-                      {product.compareAtPrice ? (
-                        <span className="text-sm text-muted-foreground line-through">
-                          {product.compareAtPrice}
-                        </span>
-                      ) : null}
-                    </div>
-                  </CardHeader>
-                  {product.action ? (
-                    <CardFooter>
-                      <a
-                        href={product.action.href}
-                        onClick={product.action.onClick}
-                        className={buttonVariants({
-                          variant: 'outline',
-                          size: 'sm',
-                          className: 'w-full',
-                        })}
-                      >
-                        {product.action.label}
-                      </a>
-                    </CardFooter>
-                  ) : null}
-                </Card>
-              ))}
-            </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={controls.previousLabel}
+                    disabled={controls.disablePrevious}
+                    onClick={controls.onPrevious}
+                  >
+                    <span aria-hidden="true">←</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={controls.nextLabel}
+                    disabled={controls.disableNext}
+                    onClick={controls.onNext}
+                  >
+                    <span aria-hidden="true">→</span>
+                  </Button>
+                </div>
+              ) : null}
+            </>
           )}
         </div>
       </Container>
@@ -165,4 +134,10 @@ function ProductGrid({
 }
 
 export { ProductGrid, productGridVariants }
-export type { ProductGridProps, ProductItem }
+export type { ProductGridControls, ProductGridProps }
+export type {
+  ProductCardVariant,
+  ProductItem,
+  ProductSwatch,
+  ProductSwatchTone,
+} from './types'
