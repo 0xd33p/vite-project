@@ -3,27 +3,7 @@ import {
   StylePresetContext,
   type StylePreset,
 } from '../../.storybook/style-preset-context'
-import * as maia from './styles/maia'
-import * as nova from './styles/nova'
-import * as vega from './styles/vega'
-import * as lyra from './styles/lyra'
-import * as mira from './styles/mira'
-import * as luma from './styles/luma'
-import * as sera from './styles/sera'
-import * as rhea from './styles/rhea'
-
-type StyleUi = typeof maia
-
-const styleUi: Record<StylePreset, StyleUi> = {
-  maia,
-  nova: nova as unknown as StyleUi,
-  vega: vega as unknown as StyleUi,
-  lyra: lyra as unknown as StyleUi,
-  mira: mira as unknown as StyleUi,
-  luma: luma as unknown as StyleUi,
-  sera: sera as unknown as StyleUi,
-  rhea: rhea as unknown as StyleUi,
-}
+import { BlockUiContext } from '@/components/block-ui-context'
 
 const styleLabels: Record<StylePreset, string> = {
   maia: 'Maia',
@@ -38,7 +18,7 @@ const styleLabels: Record<StylePreset, string> = {
 
 function PresetPreview() {
   const style = useContext(StylePresetContext)
-  const ui = styleUi[style]
+  const ui = useContext(BlockUiContext)
   const label = styleLabels[style]
 
   return (

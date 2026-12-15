@@ -1,15 +1,9 @@
-import type * as React from 'react'
+import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from 'cn'
+import { BlockUiContext } from '@/components/block-ui-context'
 import { Container } from '@/components/layout/container'
 import { Section } from '@/components/layout/section'
-import { Badge } from '@/components/ui/badge'
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import type { FeatureItem } from './types'
 
 const featureGridVariants = cva('grid gap-6', {
@@ -49,6 +43,8 @@ function FeatureGrid({
   emptyState,
   ...props
 }: FeatureGridProps) {
+  const { Badge, Card, CardDescription, CardHeader, CardTitle } =
+    React.useContext(BlockUiContext)
   const centered = align === 'center'
 
   return (

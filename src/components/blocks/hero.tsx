@@ -1,9 +1,8 @@
-import type * as React from 'react'
+import * as React from 'react'
 import { cn } from 'cn'
+import { BlockUiContext } from '@/components/block-ui-context'
 import { Container } from '@/components/layout/container'
 import { Section } from '@/components/layout/section'
-import { Badge } from '@/components/ui/badge'
-import { buttonVariants } from '@/components/ui/button'
 import type { BlockAction } from './types'
 
 type HeroProps = Omit<React.ComponentProps<'section'>, 'title'> & {
@@ -29,6 +28,7 @@ function Hero({
   variant = 'default',
   ...props
 }: HeroProps) {
+  const { Badge, buttonVariants } = React.useContext(BlockUiContext)
   const centered = align === 'center'
   const hasActions = Boolean(primaryAction || secondaryAction)
 

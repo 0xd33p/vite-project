@@ -1,10 +1,8 @@
-import type * as React from 'react'
+import * as React from 'react'
 import { cn } from 'cn'
+import { BlockUiContext } from '@/components/block-ui-context'
 import { Container } from '@/components/layout/container'
 import { Section } from '@/components/layout/section'
-import { Badge } from '@/components/ui/badge'
-import { buttonVariants } from '@/components/ui/button'
-import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import type { BlockAction } from './types'
 
 type CtaProps = Omit<React.ComponentProps<'section'>, 'title'> & {
@@ -26,6 +24,8 @@ function Cta({
   variant = 'default',
   ...props
 }: CtaProps) {
+  const { Badge, buttonVariants, Card, CardContent, CardFooter } =
+    React.useContext(BlockUiContext)
   const hasActions = Boolean(primaryAction || secondaryAction)
 
   return (

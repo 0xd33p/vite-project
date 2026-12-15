@@ -15,7 +15,7 @@ Components are organized bottom-up, following component-driven development:
 
 - `ui/` imports only external packages, `cn`, and local UI files. It never imports `layout/`, `blocks/`, or `src/pages/`.
 - `layout/` imports only external packages and `cn`. It never imports `ui/` or `blocks/`.
-- `blocks/` imports `@/components/ui/*`, `@/components/layout/*`, `./types`, and external packages. It never imports `src/pages/`, app hooks, stores, or API clients.
+- `blocks/` reads its UI primitives (`Badge`, `Card`, `buttonVariants`, ...) through `BlockUiContext` from `src/components/block-ui-context.ts`, whose default is the Maia set from `@/components/ui/*`. It also imports `@/components/layout/*`, `./types`, and external packages. It never imports `src/pages/`, app hooks, stores, or API clients. Storybook overrides `BlockUiContext` with the selected `Style` preset; app code uses the default.
 - `src/pages/` imports blocks and connects data. Nothing imports upward from a page into a block.
 - Keep every file one module with one reason to change. Split past roughly 250 lines or when a file takes on a second responsibility. Folders carry the structure; do not add suffix buckets such as `utils/` or `helpers/`.
 
@@ -51,7 +51,7 @@ Components are organized bottom-up, following component-driven development:
 - Interactive stories include a `play` function. Query `canvas` directly by role or label, use `userEvent.click(element)` with no options, assert visible results, and pass callbacks with `fn()` from `storybook/test`; assert with `toHaveBeenCalledOnce()` after `mockClear()`.
 - A story never calls a real service and never fakes one with a module mock or replaced `fetch`.
 - After a layout fix, add an assertion in `play` that fails on the reported defect (for example bounds containment or alignment within 1px).
-- Storybook toolbar switches `Theme` (Light/Dark through `@storybook/addon-themes`, toggling the `dark` class on `html`), `Preset` (token preset overrides in `.storybook/themes/presets.css` applied through `data-theme-preset` on `html`), and `Style` (selects the real shadcn component set rendered by the Storybook-only `Preset preview` story in `src/presets/`). `Neutral` is the project default from `src/index.css`; preview style mirrors never replace `src/components/ui/` components.
+- Storybook toolbar switches `Theme` (Light/Dark through `@storybook/addon-themes`, toggling the `dark` class on `html`), `Preset` (token preset overrides in `.storybook/themes/presets.css` applied through `data-theme-preset` on `html`), and `Style` (selects the real shadcn component set for `BlockUiContext` and the `Preset preview` story, so `Hero`, `FeatureGrid`, `Cta`, and the preview all switch style). `Neutral` is the project default from `src/index.css`; preview style mirrors never replace `src/components/ui/` components or other ui stories.
 - To add a shadcn token preset, generate its CSS variables from shadcn/create or `shadcn apply <preset> --only theme`, add `html[data-theme-preset='<name>']` and `html[data-theme-preset='<name>'].dark` blocks to `.storybook/themes/presets.css`, and add an item to `globalTypes.themePreset.toolbar.items` in `.storybook/preview.tsx`. The switcher changes token CSS only; full style presets that rewrite component spacing, fonts, or icons require applying the preset to the project or a separate Storybook build.
 
 ## Verification

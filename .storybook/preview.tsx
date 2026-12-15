@@ -4,6 +4,8 @@ import addonThemes, { withThemeByClassName } from '@storybook/addon-themes'
 import { definePreview } from '@storybook/react-vite'
 import type { Decorator } from '@storybook/react-vite'
 import '../src/index.css'
+import { BlockUiContext } from '../src/components/block-ui-context'
+import { styleUi } from '../src/presets/style-ui'
 import {
   StylePresetContext,
   stylePresets,
@@ -35,7 +37,9 @@ const withThemePreset: Decorator = (Story, context) => {
 
   return (
     <StylePresetContext.Provider value={stylePreset}>
-      <Story />
+      <BlockUiContext.Provider value={styleUi[stylePreset]}>
+        <Story />
+      </BlockUiContext.Provider>
     </StylePresetContext.Provider>
   )
 }
