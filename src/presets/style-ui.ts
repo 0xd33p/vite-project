@@ -10,14 +10,14 @@ import * as sera from './styles/sera'
 import * as vega from './styles/vega'
 
 const styleUi: Record<StylePreset, StyleUi> = {
-  maia: maia as unknown as StyleUi,
-  nova: nova as unknown as StyleUi,
-  vega: vega as unknown as StyleUi,
-  lyra: lyra as unknown as StyleUi,
-  mira: mira as unknown as StyleUi,
-  luma: luma as unknown as StyleUi,
-  sera: sera as unknown as StyleUi,
-  rhea: rhea as unknown as StyleUi,
+  maia: maia,
+  nova: nova,
+  vega: vega,
+  lyra: lyra,
+  mira: mira,
+  luma: luma,
+  sera: sera,
+  rhea: rhea,
 }
 
 export { styleUi }

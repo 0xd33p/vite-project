@@ -3,7 +3,7 @@ import { cn } from 'cn'
 import { BlockUiContext } from '@/components/block-ui-context'
 import { Container } from '@/components/layout/container'
 import { Section } from '@/components/layout/section'
-import type { BlockAction } from './types'
+import type { BlockAction } from '../../types'
 
 type HeroProps = Omit<React.ComponentProps<'section'>, 'title'> & {
   eyebrow?: string

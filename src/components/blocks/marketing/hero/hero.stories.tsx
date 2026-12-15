@@ -1,4 +1,4 @@
-import preview from '../../../.storybook/preview'
+import preview from '../../../../../.storybook/preview'
 import { expect, fn } from 'storybook/test'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -13,6 +13,7 @@ import { Hero } from './hero'
 const primaryClick = fn()
 
 const meta = preview.meta({
+  title: 'Blocks/Marketing/Heroes/Hero',
   component: Hero,
   tags: ['autodocs'],
   parameters: { layout: 'fullscreen' },

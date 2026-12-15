@@ -4,7 +4,7 @@ import { cn } from 'cn'
 import { BlockUiContext } from '@/components/block-ui-context'
 import { Container } from '@/components/layout/container'
 import { Section } from '@/components/layout/section'
-import type { FeatureItem } from './types'
+import type { FeatureItem } from '../../types'
 
 const featureGridVariants = cva('grid gap-6', {
   variants: {

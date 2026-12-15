@@ -1,10 +1,11 @@
-import preview from '../../../.storybook/preview'
+import preview from '../../../../../.storybook/preview'
 import { expect, fn } from 'storybook/test'
 import { Cta } from './cta'
 
 const primaryClick = fn()
 
 const meta = preview.meta({
+  title: 'Blocks/Marketing/CTA/CTA',
   component: Cta,
   tags: ['autodocs'],
   parameters: { layout: 'fullscreen' },

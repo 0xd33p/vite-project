@@ -7,7 +7,7 @@ import {
   Rocket01Icon,
   Shield01Icon,
 } from '@hugeicons/core-free-icons'
-import preview from '../../../.storybook/preview'
+import preview from '../../../../../.storybook/preview'
 import {
   Empty,
   EmptyDescription,
@@ -16,7 +16,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty'
 import { FeatureGrid } from './feature-grid'
-import type { FeatureItem } from './types'
+import type { FeatureItem } from '../../types'
 
 const featureItems: FeatureItem[] = [
   {
@@ -71,6 +71,7 @@ const iconItems: FeatureItem[] = featureItems.map((item, index) => ({
 }))
 
 const meta = preview.meta({
+  title: 'Blocks/Marketing/Features/Feature Grid',
   component: FeatureGrid,
   tags: ['autodocs'],
   parameters: { layout: 'fullscreen' },
