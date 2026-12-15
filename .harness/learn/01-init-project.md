@@ -139,10 +139,10 @@ bunx --bun shadcn@latest init -t vite
 # Select a component library: -> Base UI (Recommended)
 # Which preset would you like to use? -> Maia
 
-bunx --bun shadcn@latest add button
+bunx --bun shadcn@latest add --all --overwrite
 ```
 
-Init creates `components.json`, `src/components/ui/button.tsx`, `src/lib/utils.ts`, installs dependencies in `package.json`, and sets up theme tokens in `src/index.css`.
+Init creates `components.json`, `src/lib/utils.ts`, installs dependencies in `package.json`, and sets up theme tokens in `src/index.css`. `add --all --overwrite` adds all components to `src/components/ui/` and overwrites existing ones.
 
 ## Prettier Install
 
