@@ -1,6 +1,6 @@
-import { HugeiconsIcon } from '@hugeicons/react'
-import { StarIcon, UserIcon } from '@hugeicons/core-free-icons'
+import type { MouseEvent } from 'react'
 import preview from '../../../../../.storybook/preview'
+import { expect, fn } from 'storybook/test'
 import {
   Empty,
   EmptyDescription,
@@ -8,37 +8,68 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty'
 import { Testimonials, type TestimonialItem } from './testimonials'
+import {
+  actionIcon,
+  brand,
+  cardItems,
+  closingQuoteIcon,
+  collectionItems,
+  gridItems,
+  longTestimonials,
+  nextIcon,
+  portraitItems,
+  previousIcon,
+  primaryQuote,
+  quoteIcon,
+  quoteItem,
+  showcaseItems,
+} from './testimonials.fixtures'
+import {
+  carouselQuoteText,
+  expectCardsGrid,
+  expectCarouselStructure,
+  expectCenteredQuote,
+  expectCollectionCards,
+  expectMutedGrid,
+  expectNoOverflow,
+  expectPanelSplit,
+  expectQuoteLayout,
+  expectShowcaseCards,
+  expectShowcaseHeader,
+  expectSplitQuote,
+} from './testimonials-play'
 
-const testimonials: TestimonialItem[] = [
-  {
-    quote:
-      'We replaced three separate page builders with one shared library. New landing pages now ship in an afternoon instead of a sprint.',
-    name: 'Maya Chen',
-    role: 'Head of Design',
-    company: 'Northstar',
-  },
-  {
-    quote:
-      'The primitives are accessible out of the box, so our team spends review time on product decisions rather than ARIA attributes.',
-    name: 'Jonas Weber',
-    role: 'Staff Engineer',
-    company: 'Fieldwork',
-  },
-  {
-    quote:
-      'Dark mode and theme tokens worked on every block without a single visual regression.',
-    name: 'Priya Nair',
-    role: 'Frontend Lead',
-    company: 'Atlas Labs',
-  },
-  {
-    quote:
-      'Having stories for every state made onboarding new designers and engineers much faster.',
-    name: 'Lucas Martin',
-    role: 'Product Manager',
-    company: 'Orbit',
-  },
-]
+const collectionActionClick = fn()
+
+const headerless = {
+  eyebrow: undefined,
+  title: undefined,
+  description: undefined,
+  meta: undefined,
+  brand: undefined,
+}
+
+const stackedItems = portraitItems.map((item) => ({
+  ...item,
+  rating: undefined,
+}))
+
+function withCollectionAction(items: TestimonialItem[]) {
+  return items.map((item, index) =>
+    index === 0 && item.action
+      ? {
+          ...item,
+          action: {
+            ...item.action,
+            onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+              event.preventDefault()
+              collectionActionClick(event)
+            },
+          },
+        }
+      : item,
+  )
+}
 
 const meta = preview.meta({
   title: 'Blocks/Marketing/Testimonials/Testimonials',
@@ -46,75 +77,223 @@ const meta = preview.meta({
   tags: ['autodocs'],
   parameters: { layout: 'fullscreen' },
   args: {
-    eyebrow: 'Customers',
-    title: 'Teams ship faster with a shared foundation',
+    eyebrow: 'Testimonials',
+    title: 'What Our Customers Say',
     description:
-      'Hear from product teams who use reusable sections to keep every page consistent.',
-    items: testimonials.slice(0, 3),
+      "Don't just take our word for it. See what teams are saying about Acme Inc.",
+    items: cardItems,
+    layout: 'cards',
     columns: 'three',
-    variant: 'cards',
-    align: 'left',
+    align: 'center',
+    mediaStyle: 'stacked',
+    quoteIcon,
+    closingQuoteIcon,
+    previousIcon,
+    nextIcon,
+    actionIcon,
+    previousLabel: 'Previous testimonial',
+    nextLabel: 'Next testimonial',
   },
 })
 
-export const Default = meta.story()
+export const Default = meta.story({
+  play: async ({ canvasElement }) => {
+    expectCardsGrid(canvasElement)
+  },
+})
+
+export const Quote = meta.story({
+  args: {
+    ...headerless,
+    layout: 'quote',
+    items: [quoteItem],
+  },
+  play: async ({ canvasElement }) => {
+    expectQuoteLayout(canvasElement)
+  },
+})
+
+export const CenteredQuote = meta.story({
+  name: 'Centered Quote',
+  args: {
+    ...headerless,
+    layout: 'centered',
+    items: [quoteItem],
+  },
+  play: async ({ canvasElement }) => {
+    expectCenteredQuote(canvasElement)
+  },
+})
+
+export const SplitQuote = meta.story({
+  name: 'Split Quote',
+  args: {
+    ...headerless,
+    layout: 'split',
+    items: [portraitItems[0]!],
+  },
+  play: async ({ canvasElement }) => {
+    expectSplitQuote(canvasElement)
+  },
+})
+
+export const PanelSplit = meta.story({
+  name: 'Panel Split',
+  args: {
+    ...headerless,
+    layout: 'panel',
+    items: [portraitItems[2]!],
+  },
+  play: async ({ canvasElement }) => {
+    expectPanelSplit(canvasElement)
+  },
+})
+
+export const StackedCarousel = meta.story({
+  name: 'Stacked Carousel',
+  args: {
+    ...headerless,
+    layout: 'carousel',
+    mediaStyle: 'stacked',
+    items: stackedItems,
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const carousel = expectCarouselStructure(canvasElement, 'stacked')
+    const initial = carouselQuoteText(carousel)
+    expect(initial).toBe(primaryQuote)
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Next testimonial' }),
+    )
+    expect(carouselQuoteText(carousel)).not.toBe(initial)
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Previous testimonial' }),
+    )
+    expect(carouselQuoteText(carousel)).toBe(initial)
+  },
+})
+
+export const PeekCarousel = meta.story({
+  name: 'Peek Carousel',
+  args: {
+    ...headerless,
+    layout: 'carousel',
+    mediaStyle: 'peek',
+    items: portraitItems,
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const carousel = expectCarouselStructure(canvasElement, 'peek')
+    const initial = carouselQuoteText(carousel)
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Next testimonial' }),
+    )
+    expect(carouselQuoteText(carousel)).not.toBe(initial)
+    expect(
+      carousel.querySelector('[data-slot="testimonial-carousel-peek"]'),
+    ).not.toBeNull()
+  },
+})
+
+export const CenteredShowcase = meta.story({
+  name: 'Centered Showcase',
+  args: {
+    ...headerless,
+    layout: 'showcase',
+    align: 'center',
+    brand,
+    title: 'Loved by talented teams',
+    description:
+      '"Our team at Logoipsum has seen a huge boost in productivity since adopting Acme Inc."',
+    meta: 'Logoipsum, June, 2025',
+    items: showcaseItems,
+  },
+  play: async ({ canvasElement }) => {
+    expectShowcaseHeader(canvasElement, 'center')
+    expectShowcaseCards(canvasElement, 'last')
+  },
+})
+
+export const SplitShowcase = meta.story({
+  name: 'Split Showcase',
+  args: {
+    ...headerless,
+    layout: 'showcase',
+    align: 'left',
+    eyebrow: 'Loved by talented teams...',
+    brand,
+    title:
+      'Our team at Logoipsum has seen a huge boost in productivity since adopting Acme Inc. Designers, developers, and PMs are all working more seamlessly together.',
+    meta: 'June, 2025',
+    items: showcaseItems,
+  },
+  play: async ({ canvasElement }) => {
+    expectShowcaseHeader(canvasElement, 'left')
+    expectShowcaseCards(canvasElement, 'first')
+  },
+})
+
+export const PortraitCollection = meta.story({
+  name: 'Portrait Collection',
+  args: {
+    ...headerless,
+    layout: 'collection',
+    align: 'left',
+    title: 'Loved by talented teams',
+    items: withCollectionAction(collectionItems),
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const first = canvas.getByRole('link', {
+      name: 'Explore Company Creators',
+    })
+    await expect(first).toHaveAttribute('href', '#company-creators')
+    expect(first.querySelector('svg')).not.toBeNull()
+    collectionActionClick.mockClear()
+    await userEvent.click(first)
+    await expect(collectionActionClick).toHaveBeenCalledOnce()
+    expectCollectionCards(canvasElement)
+  },
+})
+
+export const MutedGrid = meta.story({
+  name: 'Muted Grid',
+  args: {
+    ...headerless,
+    layout: 'grid',
+    align: 'left',
+    title: 'Loved by talented teams',
+    items: gridItems,
+  },
+  play: async ({ canvasElement }) => {
+    expectMutedGrid(canvasElement)
+  },
+})
 
 export const Featured = meta.story({
   args: {
-    variant: 'featured',
-    items: testimonials,
+    layout: 'featured',
+    items: cardItems.slice(0, 4),
   },
 })
 
 export const TwoColumns = meta.story({
+  name: 'Two Columns',
   args: {
     columns: 'two',
-    items: testimonials.slice(0, 2),
-  },
-})
-
-export const Centered = meta.story({
-  args: {
-    align: 'center',
+    items: cardItems.slice(0, 2),
   },
 })
 
 export const Spotlight = meta.story({
   args: {
-    eyebrow: undefined,
-    title: undefined,
-    description: undefined,
-    variant: 'spotlight',
-    items: [
-      {
-        ...testimonials[0]!,
-        rating: (
-          <div className="flex items-center gap-0.5 text-foreground">
-            {Array.from({ length: 5 }, (_, index) => (
-              <HugeiconsIcon
-                key={index}
-                icon={StarIcon}
-                strokeWidth={2}
-                className="size-4"
-              />
-            ))}
-          </div>
-        ),
-      },
-    ],
+    ...headerless,
+    layout: 'spotlight',
+    items: [quoteItem],
   },
 })
 
-const media = (
-  <div className="flex size-full items-center justify-center bg-muted text-muted-foreground">
-    <HugeiconsIcon icon={UserIcon} strokeWidth={1.5} className="size-10" />
-  </div>
-)
-
 export const Media = meta.story({
   args: {
-    variant: 'media',
-    items: testimonials.map((item) => ({ ...item, media })),
+    layout: 'media',
+    items: portraitItems,
   },
 })
 
@@ -138,22 +317,21 @@ export const EmptyState = meta.story({
       }
     />
   ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText('No testimonials yet')).toBeVisible()
+    expect(
+      canvasElement.querySelectorAll('[data-slot="testimonial-card"]'),
+    ).toHaveLength(0)
+  },
 })
 
 export const LongContent = meta.story({
   args: {
     title:
       'What product teams say after moving their landing pages to shared blocks',
-    items: testimonials.map((item, index) =>
-      index === 0
-        ? {
-            ...item,
-            quote:
-              'We replaced three separate page builders with one shared library, and the result is that new landing pages now ship in an afternoon instead of a full sprint. Review time dropped because every team starts from the same accessible primitives, spacing scale, and theme tokens.',
-            name: 'Maya Alexandra Chen-Williams',
-            role: 'Head of Design Systems and Brand Experience',
-          }
-        : item,
-    ),
+    items: longTestimonials,
+  },
+  play: async ({ canvasElement }) => {
+    expectNoOverflow(canvasElement)
   },
 })
