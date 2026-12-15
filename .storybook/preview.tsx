@@ -4,10 +4,26 @@ import addonThemes, { withThemeByClassName } from '@storybook/addon-themes'
 import { definePreview } from '@storybook/react-vite'
 import type { Decorator } from '@storybook/react-vite'
 import '../src/index.css'
+import {
+  StylePresetContext,
+  stylePresets,
+  type StylePreset,
+} from './style-preset-context'
 import './themes/presets.css'
+
+function isStylePreset(value: unknown): value is StylePreset {
+  return (
+    typeof value === 'string' &&
+    (stylePresets as readonly string[]).includes(value)
+  )
+}
 
 const withThemePreset: Decorator = (Story, context) => {
   const preset = context.globals.themePreset
+  const styleGlobal = context.globals.stylePreset
+  const stylePreset: StylePreset = isStylePreset(styleGlobal)
+    ? styleGlobal
+    : 'maia'
   const root = document.documentElement
 
   if (typeof preset === 'string' && preset !== 'current') {
@@ -15,8 +31,13 @@ const withThemePreset: Decorator = (Story, context) => {
   } else {
     delete root.dataset.themePreset
   }
+  root.dataset.stylePreset = stylePreset
 
-  return <Story />
+  return (
+    <StylePresetContext.Provider value={stylePreset}>
+      <Story />
+    </StylePresetContext.Provider>
+  )
 }
 
 export default definePreview({
@@ -38,12 +59,30 @@ export default definePreview({
         title: 'Preset',
         icon: 'paintbrush',
         items: [
-          { value: 'current', title: 'Maia · Neutral' },
-          { value: 'blue', title: 'Maia · Blue' },
-          { value: 'green', title: 'Maia · Green' },
-          { value: 'rose', title: 'Maia · Rose' },
-          { value: 'amber', title: 'Maia · Amber' },
-          { value: 'violet', title: 'Maia · Violet' },
+          { value: 'current', title: 'Neutral' },
+          { value: 'blue', title: 'Blue' },
+          { value: 'green', title: 'Green' },
+          { value: 'rose', title: 'Rose' },
+          { value: 'amber', title: 'Amber' },
+          { value: 'violet', title: 'Violet' },
+        ],
+        dynamicTitle: true,
+      },
+    },
+    stylePreset: {
+      description: 'shadcn component style',
+      toolbar: {
+        title: 'Style',
+        icon: 'component',
+        items: [
+          { value: 'maia', title: 'Maia' },
+          { value: 'nova', title: 'Nova' },
+          { value: 'vega', title: 'Vega' },
+          { value: 'lyra', title: 'Lyra' },
+          { value: 'mira', title: 'Mira' },
+          { value: 'luma', title: 'Luma' },
+          { value: 'sera', title: 'Sera' },
+          { value: 'rhea', title: 'Rhea' },
         ],
         dynamicTitle: true,
       },
@@ -51,6 +90,7 @@ export default definePreview({
   },
   initialGlobals: {
     themePreset: 'current',
+    stylePreset: 'maia',
   },
   parameters: {
     controls: {
