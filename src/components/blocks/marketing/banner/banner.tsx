@@ -1,29 +1,22 @@
 import * as React from 'react'
-import { cva, type VariantProps } from 'class-variance-authority'
+import { cva } from 'class-variance-authority'
 import { cn } from 'cn'
 import { BlockUiContext } from '@/components/block-ui-context'
 import { Container } from '@/components/layout/container'
 import { Section } from '@/components/layout/section'
-import type { BlockAction } from '../../types'
-
-type BannerForm = {
-  inputLabel: string
-  placeholder: string
-  submitLabel: string
-  onSubmit: (email: string) => void
-}
-
-type BannerDismiss = {
-  label: string
-  icon?: React.ReactNode
-  onClick: () => void
-}
+import {
+  BannerActions,
+  BannerDismissButton,
+  BannerForm,
+} from './banner-actions'
+import { BannerCopy, BannerIcon, BannerStripContent } from './banner-content'
+import type { BannerProps } from './banner-types'
 
 const bannerVariants = cva('', {
   variants: {
     variant: {
       default: '',
-      muted: 'bg-muted/40',
+      muted: 'bg-muted',
       accent: 'bg-primary text-primary-foreground',
     },
   },
@@ -32,18 +25,6 @@ const bannerVariants = cva('', {
   },
 })
 
-type BannerProps = Omit<React.ComponentProps<'section'>, 'title' | 'children'> &
-  VariantProps<typeof bannerVariants> & {
-    icon?: React.ReactNode
-    title: string
-    description?: React.ReactNode
-    action?: BlockAction
-    secondaryAction?: BlockAction
-    form?: BannerForm
-    dismiss?: BannerDismiss
-    layout?: 'inline' | 'centered'
-  }
-
 function Banner({
   className,
   icon,
@@ -51,186 +32,134 @@ function Banner({
   description,
   action,
   secondaryAction,
+  tertiaryAction,
   form,
   dismiss,
   layout = 'inline',
+  surface = 'plain',
+  align = 'start',
   variant = 'default',
   ...props
 }: BannerProps) {
-  const { Button, Input, Label, buttonVariants } =
-    React.useContext(BlockUiContext)
-  const inputId = React.useId()
+  const { Card, CardContent } = React.useContext(BlockUiContext)
   const accent = variant === 'accent'
   const centered = layout === 'centered'
+  const strip = layout === 'strip'
+  const cardSurface = surface === 'card'
+  const hasActions = Boolean(action || secondaryAction || tertiaryAction)
 
-  const copy = (
+  const body = strip ? (
     <div
-      className={cn(
-        'flex flex-col gap-0.5',
-        centered && 'items-center text-center',
-      )}
+      data-slot="banner-strip-row"
+      className="flex w-full items-center gap-4"
     >
-      <h2 className="font-heading text-sm font-medium tracking-tight">
-        {title}
-      </h2>
-      {description ? (
-        <div
-          className={cn(
-            'text-sm',
-            accent ? 'text-primary-foreground/80' : 'text-muted-foreground',
-          )}
-        >
-          {description}
+      <BannerStripContent
+        icon={icon}
+        title={title}
+        description={description}
+        action={action}
+        variant={variant}
+        align={align}
+      />
+      {dismiss ? (
+        <BannerDismissButton
+          dismiss={dismiss}
+          variant={variant}
+          tone={accent ? 'default' : 'muted'}
+        />
+      ) : null}
+    </div>
+  ) : centered ? (
+    <div className="relative flex flex-col items-center gap-2 text-center">
+      <div className={cn('flex flex-col items-center', icon && 'gap-3')}>
+        <BannerIcon icon={icon} variant={variant} />
+        <BannerCopy
+          title={title}
+          description={description}
+          variant={variant}
+          centered
+        />
+      </div>
+      <BannerActions
+        action={action}
+        secondaryAction={secondaryAction}
+        tertiaryAction={tertiaryAction}
+        layout="centered"
+        variant={variant}
+      />
+      {form ? (
+        <div className="flex w-full justify-center">
+          <BannerForm form={form} variant={variant} />
+        </div>
+      ) : null}
+      {dismiss ? (
+        <div className="absolute top-1/2 right-0 -translate-y-1/2">
+          <BannerDismissButton dismiss={dismiss} variant={variant} />
         </div>
       ) : null}
     </div>
-  )
-
-  const actions =
-    action || secondaryAction ? (
+  ) : (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
       <div
-        className={cn(
-          'flex flex-wrap items-center gap-2',
-          centered && 'justify-center',
-        )}
+        data-slot="banner-leading"
+        className="flex min-w-0 items-start gap-4 sm:items-center"
       >
-        {action ? (
-          <a
-            href={action.href}
-            onClick={action.onClick}
-            className={buttonVariants({
-              size: 'sm',
-              variant: accent ? 'secondary' : centered ? 'link' : 'default',
-              className: centered && !accent ? 'h-auto px-0' : undefined,
-            })}
-          >
-            {action.label}
-          </a>
-        ) : null}
-        {secondaryAction ? (
-          <a
-            href={secondaryAction.href}
-            onClick={secondaryAction.onClick}
-            className={buttonVariants({
-              size: 'sm',
-              variant: accent ? 'secondary' : 'outline',
-            })}
-          >
-            {secondaryAction.label}
-          </a>
-        ) : null}
-      </div>
-    ) : null
-
-  const formContent = form ? (
-    <form
-      data-slot="banner-form"
-      className="flex w-full items-end gap-2 sm:w-auto"
-      onSubmit={(event) => {
-        event.preventDefault()
-        const data = new FormData(event.currentTarget)
-        form.onSubmit(String(data.get('email') ?? ''))
-      }}
-    >
-      <div className="grid flex-1 gap-1.5 sm:flex-none">
-        <Label htmlFor={inputId} className="sr-only">
-          {form.inputLabel}
-        </Label>
-        <Input
-          id={inputId}
-          name="email"
-          type="email"
-          required
-          placeholder={form.placeholder}
-          className="h-8 sm:w-56"
+        <BannerIcon icon={icon} variant={variant} />
+        <BannerCopy
+          title={title}
+          description={description}
+          variant={variant}
+          className={cn(cardSurface && 'max-w-xl')}
         />
       </div>
-      <Button
-        type="submit"
-        size="sm"
-        variant={accent ? 'secondary' : 'default'}
-        className="shrink-0"
+      <div
+        data-slot="banner-controls"
+        className="flex flex-wrap items-center gap-2 sm:justify-end sm:gap-4"
       >
-        {form.submitLabel}
-      </Button>
-    </form>
-  ) : null
-
-  const dismissButton = dismiss ? (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-sm"
-      aria-label={dismiss.label}
-      onClick={dismiss.onClick}
-      className={cn(accent && 'hover:bg-primary-foreground/10')}
-    >
-      {dismiss.icon}
-    </Button>
-  ) : null
+        {hasActions ? (
+          <BannerActions
+            action={action}
+            secondaryAction={secondaryAction}
+            tertiaryAction={tertiaryAction}
+            layout="inline"
+            variant={variant}
+          />
+        ) : null}
+        {form ? <BannerForm form={form} variant={variant} /> : null}
+        {dismiss ? (
+          <BannerDismissButton
+            dismiss={dismiss}
+            variant={variant}
+            className="ml-auto sm:ml-0"
+          />
+        ) : null}
+      </div>
+    </div>
+  )
 
   return (
     <Section
       data-slot="banner"
       data-layout={layout}
+      data-surface={surface}
       data-variant={variant}
+      data-align={strip ? align : undefined}
       spacing="none"
-      className={cn(bannerVariants({ variant }), className)}
+      className={cn(
+        bannerVariants({ variant }),
+        'py-4',
+        strip && accent && 'py-3',
+        className,
+      )}
       {...props}
     >
-      <Container>
-        {centered ? (
-          <div className="relative flex flex-col items-center gap-2 py-3 pr-10 text-center">
-            <div className="flex flex-col items-center gap-2">
-              {icon ? (
-                <span
-                  data-slot="banner-icon"
-                  aria-hidden="true"
-                  className={cn(
-                    "flex size-8 items-center justify-center rounded-lg [&_svg:not([class*='size-'])]:size-4",
-                    accent
-                      ? 'bg-primary-foreground/10 text-primary-foreground'
-                      : 'bg-muted text-foreground',
-                  )}
-                >
-                  {icon}
-                </span>
-              ) : null}
-              {copy}
-            </div>
-            {actions}
-            {formContent}
-            {dismissButton ? (
-              <div className="absolute top-1/2 right-0 -translate-y-1/2">
-                {dismissButton}
-              </div>
-            ) : null}
-          </div>
+      <Container size="wide">
+        {cardSurface ? (
+          <Card data-slot="banner-card" className="gap-0 py-0">
+            <CardContent className="px-4 py-4">{body}</CardContent>
+          </Card>
         ) : (
-          <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3 sm:items-center">
-              {icon ? (
-                <span
-                  data-slot="banner-icon"
-                  aria-hidden="true"
-                  className={cn(
-                    "flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg:not([class*='size-'])]:size-4",
-                    accent
-                      ? 'bg-primary-foreground/10 text-primary-foreground'
-                      : 'bg-muted text-foreground',
-                  )}
-                >
-                  {icon}
-                </span>
-              ) : null}
-              {copy}
-            </div>
-            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-              {actions}
-              {formContent}
-              {dismissButton}
-            </div>
-          </div>
+          body
         )}
       </Container>
     </Section>
@@ -238,4 +167,13 @@ function Banner({
 }
 
 export { Banner, bannerVariants }
-export type { BannerDismiss, BannerForm, BannerProps }
+export type {
+  BannerAction,
+  BannerAlign,
+  BannerDismiss,
+  BannerForm,
+  BannerLayout,
+  BannerProps,
+  BannerSurface,
+  BannerVariant,
+} from './banner-types'
