@@ -11,3 +11,9 @@
 
 - `.harness/`: directory containing AI-generated documentation files.
 - `.harness/learn/*.md`: contains step-by-step lessons recorded by the user or requested by the user, numbered sequentially as `nn-*.md` before each new file.
+
+## Agent skills
+
+- **Issue tracker**: Issues are tracked in GitHub Issues (`gh` CLI). See `docs/agents/issue-tracker.md`.
+- **Triage labels**: Default five-role triage vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+- **Domain docs**: Single-context layout. See `docs/agents/domain.md`.
