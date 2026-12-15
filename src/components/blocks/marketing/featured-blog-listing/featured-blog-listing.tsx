@@ -109,7 +109,7 @@ function FeaturedBlogListing({
                           {featured.author
                             ? (featured.author.avatar ?? (
                                 <Avatar size="sm" aria-hidden="true">
-                                  <AvatarFallback>
+                                  <AvatarFallback className="font-medium text-foreground">
                                     {initialsFromName(featured.author.name)}
                                   </AvatarFallback>
                                 </Avatar>

@@ -68,7 +68,7 @@ function BlogPostCard({
             {post.author
               ? (post.author.avatar ?? (
                   <Avatar size="sm" aria-hidden="true">
-                    <AvatarFallback>
+                    <AvatarFallback className="font-medium text-foreground">
                       {initialsFromName(post.author.name)}
                     </AvatarFallback>
                   </Avatar>

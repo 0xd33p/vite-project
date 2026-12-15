@@ -95,7 +95,7 @@ export const SplitWithMedia = meta.story({
     <Cta
       {...args}
       media={
-        <div className="flex aspect-video w-full items-center justify-center bg-muted text-sm font-medium text-muted-foreground">
+        <div className="flex aspect-video w-full items-center justify-center bg-muted text-sm font-medium text-foreground">
           Product preview
         </div>
       }

@@ -106,7 +106,7 @@ export const InlineWithMedia = meta.story({
     <LogoCloud
       {...args}
       media={
-        <div className="flex aspect-[21/9] w-full items-center justify-center bg-muted text-sm font-medium text-muted-foreground">
+        <div className="flex aspect-[21/9] w-full items-center justify-center bg-muted text-sm font-medium text-foreground">
           Customer story showcase
         </div>
       }

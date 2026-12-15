@@ -29,14 +29,16 @@ function ProductGallery({
   }
 
   const mainMedia = (
-    <div
-      data-slot="product-media"
-      data-index={activeIndex}
-      role="img"
-      aria-label={activeImage.alt}
-      className="relative aspect-square w-full overflow-hidden rounded-2xl bg-muted"
-    >
-      {activeImage.content}
+    <div className="relative">
+      <div
+        data-slot="product-media"
+        data-index={activeIndex}
+        role="img"
+        aria-label={activeImage.alt}
+        className="aspect-square w-full overflow-hidden rounded-2xl bg-muted"
+      >
+        {activeImage.content}
+      </div>
       {navigation ? (
         <div className="absolute right-3 bottom-3 flex items-center gap-2">
           <Button

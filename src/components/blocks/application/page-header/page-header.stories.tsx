@@ -171,7 +171,7 @@ export const WithProfile = meta.story({
     ],
     avatar: (
       <Avatar size="lg">
-        <AvatarFallback>JD</AvatarFallback>
+        <AvatarFallback className="text-foreground">JD</AvatarFallback>
       </Avatar>
     ),
     title: 'John Doe',

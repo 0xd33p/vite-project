@@ -163,7 +163,7 @@ export const WithMeta = meta.story({
     meta: (
       <div className="flex items-center gap-3">
         <Avatar size="sm" aria-hidden="true">
-          <AvatarFallback>ST</AvatarFallback>
+          <AvatarFallback className="text-foreground">ST</AvatarFallback>
         </Avatar>
         <div className="flex flex-col">
           <span className="text-sm font-medium">Sophie Tan</span>

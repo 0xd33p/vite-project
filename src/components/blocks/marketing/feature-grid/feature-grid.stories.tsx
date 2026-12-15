@@ -136,7 +136,7 @@ const mediaItems: FeatureItem[] = [
     description:
       'Gain clear insights into the habits that help you stay focused and make better decisions.',
     media: (
-      <div className="flex size-full items-center justify-center bg-muted text-sm font-medium text-muted-foreground">
+      <div className="flex size-full items-center justify-center bg-muted text-sm font-medium text-foreground">
         Analytics preview
       </div>
     ),
@@ -146,7 +146,7 @@ const mediaItems: FeatureItem[] = [
     description:
       'Stay in the zone without constant context switching, so you can focus on impactful work.',
     media: (
-      <div className="flex size-full items-center justify-center bg-muted text-sm font-medium text-muted-foreground">
+      <div className="flex size-full items-center justify-center bg-muted text-sm font-medium text-foreground">
         Workflow preview
       </div>
     ),
@@ -156,7 +156,7 @@ const mediaItems: FeatureItem[] = [
     description:
       'Keep everyone on the same page with shared workspace views and lightweight updates.',
     media: (
-      <div className="flex size-full items-center justify-center bg-muted text-sm font-medium text-muted-foreground">
+      <div className="flex size-full items-center justify-center bg-muted text-sm font-medium text-foreground">
         Team preview
       </div>
     ),

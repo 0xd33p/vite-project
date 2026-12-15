@@ -118,12 +118,12 @@ function CheckoutShippingMethods({
                 <span className="flex flex-col gap-1">
                   <span className="text-sm font-medium">{option.label}</span>
                   {option.description ? (
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-xs text-foreground">
                       {option.description}
                     </span>
                   ) : null}
                   {option.price ? (
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-xs text-foreground">
                       {option.price}
                     </span>
                   ) : null}

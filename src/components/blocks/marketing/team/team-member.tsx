@@ -14,7 +14,9 @@ function MemberAvatar({
   if (member.avatar) return <>{member.avatar}</>
   return (
     <Avatar className={className} aria-hidden="true">
-      <AvatarFallback>{initialsFromName(member.name)}</AvatarFallback>
+      <AvatarFallback className="text-foreground">
+        {initialsFromName(member.name)}
+      </AvatarFallback>
     </Avatar>
   )
 }

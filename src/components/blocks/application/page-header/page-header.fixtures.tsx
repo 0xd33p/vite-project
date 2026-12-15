@@ -1,7 +1,7 @@
 function CoverMedia() {
   return (
     <div className="flex h-36 items-end bg-muted p-4">
-      <span className="text-sm text-muted-foreground">Workspace cover</span>
+      <span className="text-sm text-foreground">Workspace cover</span>
     </div>
   )
 }
