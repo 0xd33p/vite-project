@@ -21,7 +21,7 @@ Internal visual reference captured from <https://storybook.shadcncraft.com/> on 
 
 ## Usage
 
-These images are reference material for layout and variant work. Do not copy source code or markup from the source Storybook. Implement the same visual ideas with the project's own typed blocks, `Container`, `Section`, semantic tokens, `BlockUiContext`, and co-located stories.
+These images are structural reference material only. Do not copy source code or markup, and do not treat the screenshots as a style target. Keep the project defaults (Maia style, Figtree font, Hugeicons, semantic tokens, existing typography/spacing scale) and use the images only to choose DOM structure and arrangement: icon/text sides, split columns, media placement, grid counts, action placement, and responsive stacking.
 
 Read the matching category folder before changing a block. For example:
 

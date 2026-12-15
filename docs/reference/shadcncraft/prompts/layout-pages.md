@@ -1,6 +1,6 @@
 # Subagent prompt: Layout and page compositions
 
-You are composing page layouts in `/home/deep/Projects/vite-project` from the existing block library, using the reference screenshots for section order and visual rhythm.
+You are composing page layouts in `/home/deep/Projects/vite-project` from the existing block library, using the reference screenshots for section order and structural composition.
 
 ## Read first
 
@@ -9,6 +9,14 @@ You are composing page layouts in `/home/deep/Projects/vite-project` from the ex
 3. `/home/deep/Projects/vite-project/src/presets/AGENTS.md`
 4. Existing blocks under `/home/deep/Projects/vite-project/src/components/blocks/`
 5. Reference manifest: `/home/deep/Projects/vite-project/docs/reference/shadcncraft/manifest.json`
+
+## Layout-only scope
+
+- The reference screenshots are structural guides only. Do not treat them as a style target.
+- Keep all project defaults: Maia component style, Figtree font, Hugeicons icon library, semantic tokens, existing typography scale, spacing scale, and radii.
+- Do not adjust font sizes, weights, line heights, colors, radii, shadows, icon library, or section padding to match the reference.
+- Focus on DOM structure and arrangement: icon on the left and text on the right, split columns, media above/below the copy, grid counts, action placement, and responsive stacking.
+- Use existing component defaults. Add wrappers only when the structural arrangement requires them.
 
 ## Visual references
 
