@@ -184,3 +184,11 @@ pre-commit:
       run: bunx prettier --write {staged_files}
       stage_fixed: true
 ```
+
+## Storybook Install
+
+```bash
+bunx --bun storybook@latest init --yes --no-dev --package-manager bun --no-agent --disable-telemetry
+```
+
+Init adds `.storybook/`, `src/stories/`, `storybook` and `build-storybook` scripts to `package.json`, Vitest browser config to `vite.config.ts`, and Storybook skill instructions to `AGENTS.md`.
