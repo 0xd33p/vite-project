@@ -51,6 +51,8 @@ Components are organized bottom-up, following component-driven development:
 - Interactive stories include a `play` function. Query `canvas` directly by role or label, use `userEvent.click(element)` with no options, assert visible results, and pass callbacks with `fn()` from `storybook/test`; assert with `toHaveBeenCalledOnce()` after `mockClear()`.
 - A story never calls a real service and never fakes one with a module mock or replaced `fetch`.
 - After a layout fix, add an assertion in `play` that fails on the reported defect (for example bounds containment or alignment within 1px).
+- Storybook toolbar switches `Theme` (Light/Dark through `@storybook/addon-themes`, toggling the `dark` class on `html`) and `Preset` (token preset overrides in `.storybook/themes/presets.css` applied through `data-theme-preset` on `html`). `Maia · Neutral` is the project default from `src/index.css`.
+- To add a shadcn token preset, generate its CSS variables from shadcn/create or `shadcn apply <preset> --only theme`, add `html[data-theme-preset='<name>']` and `html[data-theme-preset='<name>'].dark` blocks to `.storybook/themes/presets.css`, and add an item to `globalTypes.themePreset.toolbar.items` in `.storybook/preview.tsx`. The switcher changes token CSS only; full style presets that rewrite component spacing, fonts, or icons require applying the preset to the project or a separate Storybook build.
 
 ## Verification
 
