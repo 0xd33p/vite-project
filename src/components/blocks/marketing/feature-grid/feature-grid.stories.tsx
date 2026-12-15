@@ -114,6 +114,62 @@ export const Centered = meta.story({
   },
 })
 
+export const Plain = meta.story({
+  args: {
+    layout: 'plain',
+    align: 'center',
+    items: iconItems,
+  },
+})
+
+export const Split = meta.story({
+  args: {
+    layout: 'split',
+    columns: 'two',
+    items: iconItems.slice(0, 4),
+  },
+})
+
+const mediaItems: FeatureItem[] = [
+  {
+    title: 'Smarter analytics',
+    description:
+      'Gain clear insights into the habits that help you stay focused and make better decisions.',
+    media: (
+      <div className="flex size-full items-center justify-center bg-muted text-sm font-medium text-muted-foreground">
+        Analytics preview
+      </div>
+    ),
+  },
+  {
+    title: 'Seamless workflow',
+    description:
+      'Stay in the zone without constant context switching, so you can focus on impactful work.',
+    media: (
+      <div className="flex size-full items-center justify-center bg-muted text-sm font-medium text-muted-foreground">
+        Workflow preview
+      </div>
+    ),
+  },
+  {
+    title: 'Team alignment',
+    description:
+      'Keep everyone on the same page with shared workspace views and lightweight updates.',
+    media: (
+      <div className="flex size-full items-center justify-center bg-muted text-sm font-medium text-muted-foreground">
+        Team preview
+      </div>
+    ),
+  },
+]
+
+export const Alternating = meta.story({
+  args: {
+    layout: 'alternating',
+    items: mediaItems,
+  },
+})
+
 export const EmptyState = meta.story({
   name: 'Empty',
   args: {
@@ -137,4 +193,22 @@ export const EmptyState = meta.story({
       }
     />
   ),
+})
+
+export const LongContent = meta.story({
+  args: {
+    title:
+      'Everything your team needs to plan, build, review, and ship accessible product pages',
+    items: featureItems.map((item, index) =>
+      index === 0
+        ? {
+            ...item,
+            title:
+              'Composable sections that stay visually consistent across every campaign and landing page',
+            description:
+              'Assemble pages from blocks that share layout primitives, design tokens, and typed content contracts so every team can move quickly without drifting from the system.',
+          }
+        : item,
+    ),
+  },
 })

@@ -74,6 +74,43 @@ export const Split = meta.story({
   },
 })
 
+export const Centered = meta.story({
+  args: {
+    align: 'center',
+  },
+})
+
+export const Grid = meta.story({
+  args: {
+    layout: 'grid',
+  },
+})
+
+export const GridWithFooter = meta.story({
+  args: {
+    layout: 'grid',
+  },
+  render: (args) => (
+    <Faq
+      {...args}
+      footer={
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-border p-6 text-center">
+          <p className="font-heading text-xl font-medium">Want to know more?</p>
+          <p className="text-sm text-muted-foreground">
+            Our team is here to help you get the answers you need.
+          </p>
+          <a
+            href="#contact"
+            className="text-sm font-medium underline underline-offset-4"
+          >
+            Get in touch
+          </a>
+        </div>
+      }
+    />
+  ),
+})
+
 export const Multiple = meta.story({
   args: {
     multiple: true,
@@ -113,4 +150,24 @@ export const EmptyState = meta.story({
       }
     />
   ),
+})
+
+export const LongContent = meta.story({
+  args: {
+    title:
+      'Answers to the questions teams ask before rolling out a shared component library',
+    description:
+      'Everything about migration, accessibility reviews, theming, and long-term maintenance in one place.',
+    items: faqItems.map((item, index) =>
+      index === 0
+        ? {
+            ...item,
+            question:
+              'Can we migrate existing marketing pages gradually without freezing design work for a full quarter?',
+            answer:
+              'Yes. Every block is a regular React component that accepts typed props, so teams can adopt sections page by page while keeping the current design tokens, routing, and content pipeline in place.',
+          }
+        : item,
+    ),
+  },
 })

@@ -108,6 +108,14 @@ export const TwoPlans = meta.story({
   },
 })
 
+export const SinglePlan = meta.story({
+  args: {
+    columns: 'one',
+    align: 'center',
+    plans: plans.slice(0, 1),
+  },
+})
+
 function BillingPricing() {
   const [annual, setAnnual] = React.useState(false)
   const billingPlans = plans.map((plan, index) =>

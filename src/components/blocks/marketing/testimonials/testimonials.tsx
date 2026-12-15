@@ -12,6 +12,8 @@ type TestimonialItem = {
   role?: string
   company?: string
   avatar?: React.ReactNode
+  media?: React.ReactNode
+  rating?: React.ReactNode
 }
 
 const testimonialGridVariants = cva('grid gap-6', {
@@ -32,10 +34,10 @@ type TestimonialsProps = Omit<
 > &
   VariantProps<typeof testimonialGridVariants> & {
     eyebrow?: string
-    title: string
+    title?: string
     description?: string
     items: TestimonialItem[]
-    variant?: 'cards' | 'featured'
+    variant?: 'cards' | 'featured' | 'spotlight' | 'media'
     align?: 'left' | 'center'
     emptyState?: React.ReactNode
   }
@@ -54,8 +56,12 @@ function Testimonials({
 }: TestimonialsProps) {
   const { Avatar, AvatarFallback, Badge, Card, CardContent, CardDescription } =
     React.useContext(BlockUiContext)
-  const centered = align === 'center'
+  const spotlight = variant === 'spotlight'
+  const media = variant === 'media'
   const featured = variant === 'featured'
+  const centered = align === 'center' || spotlight
+  const hasHeader = Boolean(eyebrow || title || description)
+  const spotlightItem = items[0]
 
   return (
     <Section
@@ -67,23 +73,67 @@ function Testimonials({
     >
       <Container>
         <div className="flex flex-col gap-10">
-          <div
-            className={cn(
-              'flex max-w-2xl flex-col gap-3',
-              centered && 'mx-auto items-center text-center',
-            )}
-          >
-            {eyebrow ? <Badge variant="secondary">{eyebrow}</Badge> : null}
-            <h2 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-              {title}
-            </h2>
-            {description ? (
-              <p className="text-muted-foreground sm:text-lg">{description}</p>
-            ) : null}
-          </div>
+          {hasHeader ? (
+            <div
+              className={cn(
+                'flex max-w-2xl flex-col gap-3',
+                centered && 'mx-auto items-center text-center',
+              )}
+            >
+              {eyebrow ? <Badge variant="secondary">{eyebrow}</Badge> : null}
+              {title ? (
+                <h2 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+                  {title}
+                </h2>
+              ) : null}
+              {description ? (
+                <p className="text-muted-foreground sm:text-lg">
+                  {description}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
 
           {items.length === 0 ? (
             emptyState
+          ) : spotlight && spotlightItem ? (
+            <figure
+              data-slot="testimonial-spotlight"
+              className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center"
+            >
+              {spotlightItem.rating ? (
+                <div
+                  data-slot="testimonial-rating"
+                  className="flex items-center gap-1"
+                >
+                  {spotlightItem.rating}
+                </div>
+              ) : null}
+              <blockquote className="font-heading text-2xl leading-snug font-medium text-balance sm:text-3xl">
+                {spotlightItem.quote}
+              </blockquote>
+              <figcaption className="flex items-center gap-3 text-left">
+                {spotlightItem.avatar ?? (
+                  <Avatar size="lg" aria-hidden="true">
+                    <AvatarFallback className="text-sm font-medium text-foreground">
+                      {initialsFromName(spotlightItem.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                )}
+                <div className="flex flex-col">
+                  <span className="text-sm font-medium">
+                    {spotlightItem.name}
+                  </span>
+                  {spotlightItem.role || spotlightItem.company ? (
+                    <CardDescription>
+                      {[spotlightItem.role, spotlightItem.company]
+                        .filter(Boolean)
+                        .join(', ')}
+                    </CardDescription>
+                  ) : null}
+                </div>
+              </figcaption>
+            </figure>
           ) : (
             <div className={cn(testimonialGridVariants({ columns }))}>
               {items.map((item, index) => {
@@ -94,10 +144,32 @@ function Testimonials({
                     data-slot="testimonial-card"
                     className={cn(
                       'h-full',
+                      media && 'gap-0 overflow-hidden p-0',
                       isFeatured && 'md:col-span-2 lg:col-span-2',
                     )}
                   >
-                    <CardContent className="flex h-full flex-col gap-5">
+                    {media && item.media ? (
+                      <div
+                        data-slot="testimonial-media"
+                        className="aspect-[4/3] w-full overflow-hidden bg-muted [&_img]:size-full [&_img]:object-cover"
+                      >
+                        {item.media}
+                      </div>
+                    ) : null}
+                    <CardContent
+                      className={cn(
+                        'flex h-full flex-col gap-5',
+                        media && 'p-(--card-spacing)',
+                      )}
+                    >
+                      {item.rating ? (
+                        <div
+                          data-slot="testimonial-rating"
+                          className="flex items-center gap-1"
+                        >
+                          {item.rating}
+                        </div>
+                      ) : null}
                       <blockquote
                         className={cn(
                           'flex-1 text-pretty text-muted-foreground',

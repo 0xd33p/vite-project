@@ -1,3 +1,5 @@
+import { HugeiconsIcon } from '@hugeicons/react'
+import { StarIcon, UserIcon } from '@hugeicons/core-free-icons'
 import preview from '../../../../../.storybook/preview'
 import {
   Empty,
@@ -77,6 +79,45 @@ export const Centered = meta.story({
   },
 })
 
+export const Spotlight = meta.story({
+  args: {
+    eyebrow: undefined,
+    title: undefined,
+    description: undefined,
+    variant: 'spotlight',
+    items: [
+      {
+        ...testimonials[0]!,
+        rating: (
+          <div className="flex items-center gap-0.5 text-foreground">
+            {Array.from({ length: 5 }, (_, index) => (
+              <HugeiconsIcon
+                key={index}
+                icon={StarIcon}
+                strokeWidth={2}
+                className="size-4"
+              />
+            ))}
+          </div>
+        ),
+      },
+    ],
+  },
+})
+
+const media = (
+  <div className="flex size-full items-center justify-center bg-muted text-muted-foreground">
+    <HugeiconsIcon icon={UserIcon} strokeWidth={1.5} className="size-10" />
+  </div>
+)
+
+export const Media = meta.story({
+  args: {
+    variant: 'media',
+    items: testimonials.map((item) => ({ ...item, media })),
+  },
+})
+
 export const EmptyState = meta.story({
   name: 'Empty',
   args: {
@@ -97,4 +138,22 @@ export const EmptyState = meta.story({
       }
     />
   ),
+})
+
+export const LongContent = meta.story({
+  args: {
+    title:
+      'What product teams say after moving their landing pages to shared blocks',
+    items: testimonials.map((item, index) =>
+      index === 0
+        ? {
+            ...item,
+            quote:
+              'We replaced three separate page builders with one shared library, and the result is that new landing pages now ship in an afternoon instead of a full sprint. Review time dropped because every team starts from the same accessible primitives, spacing scale, and theme tokens.',
+            name: 'Maya Alexandra Chen-Williams',
+            role: 'Head of Design Systems and Brand Experience',
+          }
+        : item,
+    ),
+  },
 })

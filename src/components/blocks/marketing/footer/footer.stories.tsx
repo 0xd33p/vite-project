@@ -1,5 +1,7 @@
 import preview from '../../../../../.storybook/preview'
 import { expect, fn } from 'storybook/test'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Footer, type FooterColumn } from './footer'
 
 const linkClick = fn()
@@ -115,5 +117,56 @@ export const Minimal = meta.story({
         </a>
       </div>
     ),
+  },
+})
+
+export const Columns = meta.story({
+  args: {
+    layout: 'columns',
+    description: undefined,
+    socials: (
+      <div className="flex gap-2 text-sm text-muted-foreground">
+        <a href="#linkedin" className="hover:text-foreground">
+          LinkedIn
+        </a>
+        <a href="#x" className="hover:text-foreground">
+          X
+        </a>
+      </div>
+    ),
+  },
+})
+
+const newsletter = (
+  <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div className="flex flex-col gap-1">
+      <p className="font-heading text-xl font-semibold tracking-tight">
+        Stay in the loop
+      </p>
+      <p className="text-sm text-muted-foreground">
+        Get insights, product updates, and productivity tips straight to your
+        inbox.
+      </p>
+    </div>
+    <div className="flex w-full max-w-md items-center gap-2">
+      <Input type="email" placeholder="Enter your email" aria-label="Email" />
+      <Button type="button" size="sm">
+        Subscribe
+      </Button>
+    </div>
+  </div>
+)
+
+export const WithNewsletter = meta.story({
+  args: {
+    newsletter,
+  },
+})
+
+export const ColumnsWithNewsletter = meta.story({
+  args: {
+    layout: 'columns',
+    description: undefined,
+    newsletter,
   },
 })

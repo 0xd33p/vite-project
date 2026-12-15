@@ -75,3 +75,36 @@ export const WithoutItems = meta.story({
     primaryAction: { label: 'Start free trial', href: '#signup' },
   },
 })
+
+export const Centered = meta.story({
+  args: {
+    layout: 'centered',
+    primaryAction: { label: 'Get started', href: '#signup' },
+    secondaryAction: { label: 'Log in', href: '#login' },
+  },
+})
+
+export const Floating = meta.story({
+  args: {
+    variant: 'floating',
+    layout: 'centered',
+    primaryAction: { label: 'Get started', href: '#signup' },
+    secondaryAction: { label: 'Log in', href: '#login' },
+  },
+})
+
+export const ManyItems = meta.story({
+  args: {
+    layout: 'centered',
+    items: [
+      { label: 'Product', href: '#product', active: true },
+      { label: 'Solutions', href: '#solutions' },
+      { label: 'Customers', href: '#customers' },
+      { label: 'Pricing', href: '#pricing' },
+      { label: 'Changelog', href: '#changelog' },
+      { label: 'Docs', href: '#docs' },
+    ],
+    primaryAction: { label: 'Get started', href: '#signup' },
+    secondaryAction: { label: 'Log in', href: '#login' },
+  },
+})

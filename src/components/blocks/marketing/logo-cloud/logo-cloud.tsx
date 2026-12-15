@@ -33,6 +33,8 @@ type LogoCloudProps = Omit<
     title?: string
     description?: string
     logos: LogoItem[]
+    layout?: 'stacked' | 'inline'
+    media?: React.ReactNode
     variant?: 'default' | 'muted'
     emptyState?: React.ReactNode
   }
@@ -43,76 +45,104 @@ function LogoCloud({
   title,
   description,
   logos,
+  layout = 'stacked',
+  media,
   columns,
   variant = 'default',
   emptyState,
   ...props
 }: LogoCloudProps) {
   const { Badge } = React.useContext(BlockUiContext)
+  const inline = layout === 'inline'
   const hasHeader = Boolean(eyebrow || title || description)
+
+  const header = hasHeader ? (
+    <div
+      className={cn(
+        'flex max-w-2xl flex-col gap-3',
+        inline ? 'items-start text-left' : 'mx-auto items-center text-center',
+      )}
+    >
+      {eyebrow ? <Badge variant="secondary">{eyebrow}</Badge> : null}
+      {title ? (
+        <h2 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          {title}
+        </h2>
+      ) : null}
+      {description ? (
+        <p className="text-muted-foreground sm:text-lg">{description}</p>
+      ) : null}
+    </div>
+  ) : null
+
+  const logoGrid =
+    logos.length === 0 ? (
+      emptyState
+    ) : (
+      <div data-slot="logo-grid" className={cn(logoGridVariants({ columns }))}>
+        {logos.map((logo, index) => {
+          const content = (
+            <span className="flex items-center justify-center gap-2 text-base font-semibold text-muted-foreground transition-colors hover:text-foreground">
+              {logo.icon ? (
+                <span
+                  aria-hidden="true"
+                  className="flex size-6 items-center justify-center [&_svg:not([class*='size-'])]:size-5"
+                >
+                  {logo.icon}
+                </span>
+              ) : null}
+              {logo.name}
+            </span>
+          )
+
+          return (
+            <div
+              key={`${logo.name}-${index}`}
+              data-slot="logo-item"
+              className="flex min-h-12 items-center justify-center rounded-xl border border-dashed border-border/70 px-4 py-3"
+            >
+              {logo.href ? (
+                <a href={logo.href} className="rounded-sm">
+                  {content}
+                </a>
+              ) : (
+                content
+              )}
+            </div>
+          )
+        })}
+      </div>
+    )
 
   return (
     <Section
       data-slot="logo-cloud"
+      data-layout={layout}
       data-variant={variant}
       className={cn(variant === 'muted' && 'bg-muted/40', className)}
       {...props}
     >
       <Container>
         <div className="flex flex-col gap-8">
-          {hasHeader ? (
-            <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
-              {eyebrow ? <Badge variant="secondary">{eyebrow}</Badge> : null}
-              {title ? (
-                <h2 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-                  {title}
-                </h2>
-              ) : null}
-              {description ? (
-                <p className="text-muted-foreground sm:text-lg">
-                  {description}
-                </p>
-              ) : null}
+          {inline ? (
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,0.4fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
+              {header}
+              {logoGrid}
+            </div>
+          ) : (
+            <>
+              {header}
+              {logoGrid}
+            </>
+          )}
+          {media ? (
+            <div
+              data-slot="logo-cloud-media"
+              className="w-full overflow-hidden rounded-2xl bg-muted [&_img]:size-full [&_img]:object-cover"
+            >
+              {media}
             </div>
           ) : null}
-
-          {logos.length === 0 ? (
-            emptyState
-          ) : (
-            <div className={cn(logoGridVariants({ columns }))}>
-              {logos.map((logo, index) => {
-                const content = (
-                  <span className="flex items-center justify-center gap-2 text-base font-semibold text-muted-foreground transition-colors hover:text-foreground">
-                    {logo.icon ? (
-                      <span
-                        aria-hidden="true"
-                        className="flex size-6 items-center justify-center [&_svg:not([class*='size-'])]:size-5"
-                      >
-                        {logo.icon}
-                      </span>
-                    ) : null}
-                    {logo.name}
-                  </span>
-                )
-
-                return (
-                  <div
-                    key={`${logo.name}-${index}`}
-                    data-slot="logo-item"
-                    className="flex min-h-12 items-center justify-center rounded-xl border border-dashed border-border/70 px-4 py-3"
-                  >
-                    {logo.href ? (
-                      <a href={logo.href} className="rounded-sm">
-                        {content}
-                      </a>
-                    ) : (
-                      content
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          )}
         </div>
       </Container>
     </Section>

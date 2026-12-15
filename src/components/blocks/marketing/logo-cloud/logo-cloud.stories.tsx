@@ -82,6 +82,46 @@ export const FourColumns = meta.story({
   },
 })
 
+export const Inline = meta.story({
+  args: {
+    layout: 'inline',
+    eyebrow: undefined,
+    title: undefined,
+    description: 'Trusted by leading companies',
+    logos,
+  },
+})
+
+export const InlineWithMedia = meta.story({
+  args: {
+    layout: 'inline',
+    eyebrow: undefined,
+    title: 'Trusted by leading teams',
+    description:
+      'Companies of every size use shared sections to keep their product pages consistent.',
+    columns: 'four',
+    logos: logos.slice(0, 4),
+  },
+  render: (args) => (
+    <LogoCloud
+      {...args}
+      media={
+        <div className="flex aspect-[21/9] w-full items-center justify-center bg-muted text-sm font-medium text-muted-foreground">
+          Customer story showcase
+        </div>
+      }
+    />
+  ),
+})
+
+export const WithoutHeader = meta.story({
+  args: {
+    eyebrow: undefined,
+    title: undefined,
+    description: undefined,
+  },
+})
+
 export const EmptyState = meta.story({
   name: 'Empty',
   args: {

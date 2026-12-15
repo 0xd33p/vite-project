@@ -1,5 +1,6 @@
 import preview from '../../../../../.storybook/preview'
 import { expect, fn } from 'storybook/test'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import {
   Card,
@@ -119,5 +120,67 @@ export const WithoutActions = meta.story({
     title: 'Build a consistent product surface',
     description:
       'Every section shares the same tokens, spacing scale, and accessible primitives.',
+  },
+})
+
+export const MediaBelow = meta.story({
+  args: {
+    mediaLayout: 'below',
+    title: 'Design pages that feel consistent at every step',
+    primaryAction: { label: 'Start free trial', href: '#pricing' },
+    secondaryAction: { label: 'Watch demo', href: '#demo' },
+  },
+  render: (args) => <Hero {...args} media={<HeroPreview />} />,
+})
+
+export const BackgroundMedia = meta.story({
+  args: {
+    mediaLayout: 'background',
+    align: 'center',
+    title: 'Make better decisions with ease',
+    description:
+      'Acme Inc.’s personal AI helps you cut through the noise, speed up delivery, and stay focused without switching contexts.',
+    primaryAction: { label: 'Get started', href: '#signup' },
+  },
+  render: (args) => (
+    <Hero
+      {...args}
+      media={
+        <div className="flex size-full min-h-[420px] items-center justify-center bg-muted/70 text-sm font-medium text-muted-foreground">
+          Background media
+        </div>
+      }
+    />
+  ),
+})
+
+export const WithMeta = meta.story({
+  args: {
+    eyebrow: 'Featured article',
+    title: 'How AI keeps your focus where it matters',
+    description:
+      'If you have ever found yourself bouncing between tabs, tools, and endless notifications, you know the cost of context switching.',
+    meta: (
+      <div className="flex items-center gap-3">
+        <Avatar size="sm" aria-hidden="true">
+          <AvatarFallback>ST</AvatarFallback>
+        </Avatar>
+        <div className="flex flex-col">
+          <span className="text-sm font-medium">Sophie Tan</span>
+          <span className="text-xs text-muted-foreground">June 2026</span>
+        </div>
+      </div>
+    ),
+  },
+})
+
+export const LongContent = meta.story({
+  args: {
+    title:
+      'Everything your team needs to plan, publish, and maintain a consistent marketing site without rebuilding layouts from scratch',
+    description:
+      'Compose pages from shared sections that follow the same semantic tokens, accessible primitives, and content contracts across every screen size.',
+    primaryAction: { label: 'Explore the library', href: '#blocks' },
+    secondaryAction: { label: 'Read the documentation', href: '#docs' },
   },
 })

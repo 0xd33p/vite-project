@@ -26,6 +26,7 @@ type PricingBillingToggle = {
 const pricingVariants = cva('grid gap-6', {
   variants: {
     columns: {
+      one: 'mx-auto w-full max-w-md grid-cols-1',
       two: 'md:grid-cols-2',
       three: 'md:grid-cols-3',
     },

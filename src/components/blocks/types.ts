@@ -10,4 +10,5 @@ export type FeatureItem = {
   title: string
   description: string
   icon?: React.ReactNode
+  media?: React.ReactNode
 }
