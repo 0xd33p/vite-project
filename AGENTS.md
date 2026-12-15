@@ -6,6 +6,8 @@
 - Respond to the user in their language.
 - Before editing a file, understand its format/pattern to keep content consistent.
 - When you see a diff of a `.md` file in another language, rewrite it in English.
+- Commit messages must follow `<icon> <action> <result> <related>` with an icon from `commitlint.config.ts` and at most 60 characters.
+- Never bypass git hooks with `--no-verify` or `LEFTHOOK=0`; fix the reported lint error instead.
 
 ## Documentation
 
