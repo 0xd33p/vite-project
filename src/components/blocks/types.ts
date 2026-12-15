@@ -11,4 +11,7 @@ export type FeatureItem = {
   description: string
   icon?: React.ReactNode
   media?: React.ReactNode
+  points?: string[]
+  action?: BlockAction
+  secondaryAction?: BlockAction
 }
