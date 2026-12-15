@@ -124,7 +124,7 @@ function BannerStripContent({
   const centered = align === 'center'
 
   return (
-    <p
+    <div
       data-slot="banner-strip-content"
       className={cn(
         'flex min-w-0 flex-1 flex-wrap items-center gap-x-1 gap-y-0.5 text-sm leading-6',
@@ -142,7 +142,7 @@ function BannerStripContent({
         plain
         className={icon ? 'mr-1' : undefined}
       />
-      {title ? <span data-slot="banner-title">{title}</span> : null}
+      {title ? <h2 data-slot="banner-title">{title}</h2> : null}
       {description ? (
         <span data-slot="banner-description">{description}</span>
       ) : null}
@@ -163,7 +163,7 @@ function BannerStripContent({
           <BannerActionIcon icon={action.icon} />
         </a>
       ) : null}
-    </p>
+    </div>
   )
 }
 

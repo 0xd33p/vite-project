@@ -70,7 +70,12 @@ function Banner({
       ) : null}
     </div>
   ) : centered ? (
-    <div className="relative flex flex-col items-center gap-2 text-center">
+    <div
+      className={cn(
+        'relative flex flex-col items-center gap-2 text-center',
+        dismiss && 'pr-10',
+      )}
+    >
       <div className={cn('flex flex-col items-center', icon && 'gap-3')}>
         <BannerIcon icon={icon} variant={variant} />
         <BannerCopy
@@ -155,7 +160,14 @@ function Banner({
     >
       <Container size="wide">
         {cardSurface ? (
-          <Card data-slot="banner-card" className="gap-0 py-0">
+          <Card
+            data-slot="banner-card"
+            className={cn(
+              'gap-0 py-0',
+              accent &&
+                'bg-primary text-primary-foreground ring-primary-foreground/15',
+            )}
+          >
             <CardContent className="px-4 py-4">{body}</CardContent>
           </Card>
         ) : (

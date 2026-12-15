@@ -13,7 +13,8 @@ function getSlots(canvasElement: HTMLElement, name: string) {
 function getContentRight(canvasElement: HTMLElement) {
   const card = getSlot(canvasElement, 'banner-card')
   if (card) {
-    return card.getBoundingClientRect().right - 16
+    const border = parseFloat(getComputedStyle(card).borderRightWidth) || 0
+    return card.getBoundingClientRect().right - border - 16
   }
   const container = getSlot(canvasElement, 'container')
   expect(container).toBeTruthy()
