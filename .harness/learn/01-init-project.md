@@ -122,11 +122,25 @@ Add to `src/index.css`:
 @import "tailwindcss";
 ```
 
-Add to `tsconfig.app.json` under `compilerOptions`:
+Add to `tsconfig.app.json` and `tsconfig.json` under `compilerOptions`:
 
 ```json
 "paths": {
   "@/*": ["./src/*"]
 }
 ```
+
+## Shadcn UI Install
+
+> Requires the `@/*` path alias in `tsconfig.json` (see Tailwind CSS Install). Without it, shadcn writes components to a literal `@/` directory at the project root.
+
+```bash
+bunx --bun shadcn@latest init -t vite
+# Select a component library: -> Base UI (Recommended)
+# Which preset would you like to use? -> Maia
+
+bunx --bun shadcn@latest add button
+```
+
+Init creates `components.json`, `src/components/ui/button.tsx`, `src/lib/utils.ts`, installs dependencies in `package.json`, and sets up theme tokens in `src/index.css`.
 
