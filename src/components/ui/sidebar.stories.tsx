@@ -181,7 +181,10 @@ function AppHeader() {
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
       <SidebarTrigger aria-label="Toggle navigation" className="-ml-1" />
-      <Separator orientation="vertical" className="mr-2 h-4 self-center!" />
+      <Separator
+        orientation="vertical"
+        className="mr-2 h-4 data-vertical:self-center"
+      />
       <h1 className="text-sm font-medium">Dashboard</h1>
       <div className="ml-auto flex items-center gap-2">
         <Button variant="ghost" size="sm">
@@ -251,16 +254,22 @@ export const Default = meta.story({
   render: () => <SidebarApp />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const sidebar = canvasElement.querySelector('[data-slot="sidebar"]')
+    const sidebarInner = sidebar?.querySelector('[data-slot="sidebar-inner"]')
+    const sidebarSeparator = sidebar?.querySelector(
+      '[data-slot="sidebar-separator"]',
+    )
     const header = canvasElement.querySelector('header')
     const separator = header?.querySelector('[data-slot="separator"]')
     const trigger = canvas.getByRole('button', { name: 'Toggle navigation' })
 
-    if (!header || !separator) {
-      throw new Error('Header separator not found')
+    if (!header || !separator || !sidebarInner || !sidebarSeparator) {
+      throw new Error('Sidebar layout elements not found')
     }
 
     const headerRect = header.getBoundingClientRect()
     const separatorRect = separator.getBoundingClientRect()
+    const sidebarInnerRect = sidebarInner.getBoundingClientRect()
+    const sidebarSeparatorRect = sidebarSeparator.getBoundingClientRect()
 
     await expect(
       Math.abs(
@@ -269,6 +278,12 @@ export const Default = meta.story({
           (headerRect.top + headerRect.height / 2),
       ),
     ).toBeLessThan(1)
+    await expect(sidebarSeparatorRect.left).toBeGreaterThanOrEqual(
+      sidebarInnerRect.left,
+    )
+    await expect(sidebarSeparatorRect.right).toBeLessThanOrEqual(
+      sidebarInnerRect.right,
+    )
     await expect(sidebar).toHaveAttribute('data-state', 'expanded')
 
     await userEvent.click(trigger)
