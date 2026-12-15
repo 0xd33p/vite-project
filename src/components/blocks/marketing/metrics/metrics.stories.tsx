@@ -14,7 +14,7 @@ import {
   metrics,
   portraitMedia,
 } from './metrics.fixtures'
-import { worldMap } from './world-map.fixtures'
+import { worldMap } from '../world-map.fixtures'
 
 const metricActionClick = fn()
 

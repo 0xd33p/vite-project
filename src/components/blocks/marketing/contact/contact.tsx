@@ -3,29 +3,10 @@ import { cn } from 'cn'
 import { BlockUiContext } from '@/components/block-ui-context'
 import { Container } from '@/components/layout/container'
 import { Section } from '@/components/layout/section'
-import type { BlockAction } from '../../types'
-import { ContactForm, type ContactFormConfig } from './contact-form'
-
-type ContactChannel = {
-  icon?: React.ReactNode
-  title: string
-  description?: string
-  action: BlockAction
-}
-
-type ContactProps = Omit<
-  React.ComponentProps<'section'>,
-  'title' | 'children'
-> & {
-  eyebrow?: string
-  title: string
-  description?: string
-  layout?: 'form' | 'split' | 'channels'
-  form?: ContactFormConfig
-  channels?: ContactChannel[]
-  media?: React.ReactNode
-  emptyState?: React.ReactNode
-}
+import { ContactCard } from './contact-card'
+import { ContactChannels } from './contact-channels'
+import { ContactForm } from './contact-form'
+import type { ContactProps } from './contact-types'
 
 function Contact({
   className,
@@ -34,21 +15,29 @@ function Contact({
   description,
   layout = 'form',
   form,
+  formSurface = 'plain',
   channels = [],
+  channelVariant = 'cards',
   media,
+  mediaSurface = 'muted',
+  avatars,
+  action,
   emptyState,
   ...props
 }: ContactProps) {
-  const { Badge, Card, CardContent, buttonVariants } =
-    React.useContext(BlockUiContext)
+  const { Badge, Card } = React.useContext(BlockUiContext)
   const split = layout === 'split'
   const channelsLayout = layout === 'channels'
+  const booking = layout === 'booking'
+  const cardLayout = layout === 'card'
+  const centeredHeader = !split && !booking
 
   const header = (
     <div
+      data-slot="contact-header"
       className={cn(
         'flex max-w-2xl flex-col gap-3',
-        !split && 'mx-auto items-center text-center',
+        centeredHeader && 'mx-auto items-center text-center',
       )}
     >
       {eyebrow ? <Badge variant="secondary">{eyebrow}</Badge> : null}
@@ -61,100 +50,87 @@ function Contact({
     </div>
   )
 
-  const formContent = form ? <ContactForm form={form} /> : emptyState
-
-  const channelGrid = (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {channels.map((channel, index) => (
-        <Card
-          key={`${channel.title}-${index}`}
-          size="sm"
-          data-slot="contact-channel"
-          className="h-full"
-        >
-          <CardContent className="flex h-full flex-col gap-2">
-            {channel.icon ? (
-              <span
-                data-slot="contact-channel-icon"
-                aria-hidden="true"
-                className="mb-1 flex size-10 items-center justify-center rounded-lg bg-muted text-foreground [&_svg:not([class*='size-'])]:size-5"
-              >
-                {channel.icon}
-              </span>
-            ) : null}
-            <h3 className="font-heading text-base font-medium tracking-tight">
-              {channel.title}
-            </h3>
-            {channel.description ? (
-              <p className="text-sm text-muted-foreground">
-                {channel.description}
-              </p>
-            ) : null}
-            <a
-              href={channel.action.href}
-              onClick={channel.action.onClick}
-              className={buttonVariants({
-                variant: 'link',
-                size: 'sm',
-                className: 'mt-auto h-auto w-fit px-0',
-              })}
-            >
-              {channel.action.label}
-            </a>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+  const formContent = form ? (
+    formSurface === 'card' ? (
+      <Card
+        size="sm"
+        data-slot="contact-form-panel"
+        className="mx-auto w-full max-w-lg gap-0 px-5 py-5"
+      >
+        <ContactForm form={form} />
+      </Card>
+    ) : (
+      <ContactForm form={form} />
+    )
+  ) : (
+    emptyState
   )
+
+  const mediaNode = media ? (
+    <div
+      data-slot="contact-media"
+      data-surface={mediaSurface}
+      className={cn(
+        'w-full overflow-hidden',
+        mediaSurface === 'plain'
+          ? '[&_img]:h-auto [&_img]:w-full'
+          : cn(
+              'rounded-2xl bg-muted [&_img]:size-full [&_img]:object-cover',
+              split
+                ? 'aspect-[4/5]'
+                : booking
+                  ? 'aspect-[2/1]'
+                  : 'aspect-[21/9]',
+            ),
+      )}
+    >
+      {media}
+    </div>
+  ) : null
+
+  const channelsContent =
+    channels.length === 0 ? (
+      emptyState
+    ) : (
+      <ContactChannels channels={channels} variant={channelVariant} />
+    )
 
   return (
     <Section
       data-slot="contact"
       data-layout={layout}
+      data-form-surface={formSurface}
+      data-channel-variant={channelVariant}
+      data-media-surface={mediaSurface}
       className={className}
       {...props}
     >
       <Container>
-        {split ? (
-          <div
-            className={cn(
-              'grid gap-10',
-              media && 'lg:grid-cols-2 lg:items-start lg:gap-12',
-            )}
-          >
-            <div className="flex flex-col gap-8">
+        {cardLayout ? (
+          <ContactCard avatars={avatars} action={action}>
+            {header}
+          </ContactCard>
+        ) : split ? (
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-16">
+            <div data-slot="contact-content" className="flex flex-col gap-8">
               {header}
               {formContent}
             </div>
-            {media ? (
-              <div
-                data-slot="contact-media"
-                className="min-h-80 w-full overflow-hidden rounded-2xl bg-muted [&_img]:size-full [&_img]:object-cover"
-              >
-                {media}
-              </div>
-            ) : null}
+            {mediaNode}
+          </div>
+        ) : booking ? (
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.5fr)] lg:gap-12">
+            {header}
+            {mediaNode ?? emptyState}
           </div>
         ) : (
-          <div className="flex flex-col gap-10">
+          <div
+            data-slot="contact-content"
+            className="flex flex-col gap-10 md:gap-12"
+          >
             {header}
-            {media ? (
-              <div
-                data-slot="contact-media"
-                className="aspect-[21/9] w-full overflow-hidden rounded-2xl bg-muted [&_img]:size-full [&_img]:object-cover"
-              >
-                {media}
-              </div>
-            ) : null}
-            {channelsLayout ? (
-              channels.length === 0 ? (
-                emptyState
-              ) : (
-                channelGrid
-              )
-            ) : (
-              <div className="mx-auto w-full max-w-xl">{formContent}</div>
-            )}
+            {mediaNode}
+            {channelsLayout ? channelsContent : formContent}
           </div>
         )}
       </Container>
@@ -163,9 +139,11 @@ function Contact({
 }
 
 export { Contact }
-export type { ContactChannel, ContactProps }
 export type {
+  ContactChannel,
   ContactField,
   ContactFormConfig,
   ContactFormValues,
-} from './contact-form'
+  ContactLayout,
+  ContactProps,
+} from './contact-types'
