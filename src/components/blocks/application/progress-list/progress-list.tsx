@@ -2,13 +2,7 @@ import * as React from 'react'
 import { BlockUiContext } from '@/components/block-ui-context'
 import { Container } from '@/components/layout/container'
 import { Section } from '@/components/layout/section'
-
-type ProgressItem = {
-  label: string
-  value: number
-  description?: string
-  meta?: string
-}
+import { ProgressSteps, type ProgressItem } from './progress-steps'
 
 type ProgressListProps = Omit<
   React.ComponentProps<'section'>,
@@ -18,6 +12,11 @@ type ProgressListProps = Omit<
   title: string
   description?: string
   items: ProgressItem[]
+  layout?: 'bars' | 'steps'
+  orientation?: 'horizontal' | 'vertical'
+  activeStep?: number
+  completeIcon?: React.ReactNode
+  activeIcon?: React.ReactNode
   variant?: 'card' | 'plain'
   emptyState?: React.ReactNode
 }
@@ -28,17 +27,23 @@ function ProgressList({
   title,
   description,
   items,
+  layout = 'bars',
+  orientation = 'horizontal',
+  activeStep,
+  completeIcon,
+  activeIcon,
   variant = 'card',
   emptyState,
   ...props
 }: ProgressListProps) {
   const { Badge, Card, CardContent, Progress } =
     React.useContext(BlockUiContext)
+  const stepsLayout = layout === 'steps'
 
-  const list = (
+  const barList = (
     <ul className="flex flex-col gap-5">
       {items.map((item, index) => {
-        const value = Math.min(100, Math.max(0, item.value))
+        const value = Math.min(100, Math.max(0, item.value ?? 0))
         return (
           <li
             key={`${item.label}-${index}`}
@@ -71,6 +76,8 @@ function ProgressList({
     <Section
       data-slot="progress-list"
       data-variant={variant}
+      data-layout={layout}
+      data-orientation={stepsLayout ? orientation : undefined}
       className={className}
       {...props}
     >
@@ -88,12 +95,20 @@ function ProgressList({
 
           {items.length === 0 ? (
             emptyState
+          ) : stepsLayout ? (
+            <ProgressSteps
+              items={items}
+              orientation={orientation}
+              activeStep={activeStep}
+              completeIcon={completeIcon}
+              activeIcon={activeIcon}
+            />
           ) : variant === 'card' ? (
             <Card data-slot="progress-card">
-              <CardContent>{list}</CardContent>
+              <CardContent>{barList}</CardContent>
             </Card>
           ) : (
-            <div className="border-t border-border pt-6">{list}</div>
+            <div className="border-t border-border pt-6">{barList}</div>
           )}
         </div>
       </Container>
@@ -102,4 +117,5 @@ function ProgressList({
 }
 
 export { ProgressList }
-export type { ProgressItem, ProgressListProps }
+export type { ProgressListProps }
+export type { ProgressItem, ProgressStepStatus } from './progress-steps'

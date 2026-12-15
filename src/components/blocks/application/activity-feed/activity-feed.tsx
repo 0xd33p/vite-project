@@ -2,18 +2,22 @@ import * as React from 'react'
 import { BlockUiContext } from '@/components/block-ui-context'
 import { Container } from '@/components/layout/container'
 import { Section } from '@/components/layout/section'
-import { initialsFromName } from '../../initials'
 import type { BlockAction } from '../../types'
+import {
+  ActivityFeedList,
+  type ActivityItem,
+  type ActivityTag,
+} from './activity-list'
 
-type ActivityItem = {
-  id?: string
-  actor: string
-  action: string
-  target?: string
-  time: string
-  dateTime?: string
-  avatar?: React.ReactNode
-  icon?: React.ReactNode
+type ActivityFilter = {
+  label: string
+  value: string
+}
+
+type ActivitySearch = {
+  label: string
+  placeholder: string
+  onValueChange?: (value: string) => void
 }
 
 type ActivityFeedProps = Omit<
@@ -25,7 +29,11 @@ type ActivityFeedProps = Omit<
   description?: string
   items: ActivityItem[]
   action?: BlockAction
-  variant?: 'card' | 'plain'
+  variant?: 'card' | 'plain' | 'stream'
+  search?: ActivitySearch
+  filters?: ActivityFilter[]
+  defaultFilter?: string
+  onFilterChange?: (value: string) => void
   emptyState?: React.ReactNode
 }
 
@@ -37,61 +45,23 @@ function ActivityFeed({
   items,
   action,
   variant = 'card',
+  search,
+  filters,
+  defaultFilter,
+  onFilterChange,
   emptyState,
   ...props
 }: ActivityFeedProps) {
-  const { Avatar, AvatarFallback, Badge, buttonVariants, Card, CardContent } =
-    React.useContext(BlockUiContext)
-
-  const list = (
-    <ul className="flex flex-col">
-      {items.map((item, index) => (
-        <li
-          key={item.id ?? `${item.actor}-${item.time}-${index}`}
-          data-slot="activity-item"
-          className="flex items-start gap-3 border-b border-border py-4 last:border-b-0"
-        >
-          {item.icon ? (
-            <span
-              aria-hidden="true"
-              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-foreground [&_svg:not([class*='size-'])]:size-4"
-            >
-              {item.icon}
-            </span>
-          ) : item.avatar ? (
-            item.avatar
-          ) : (
-            <Avatar size="sm" aria-hidden="true" className="size-9">
-              <AvatarFallback className="text-xs font-medium text-foreground">
-                {initialsFromName(item.actor)}
-              </AvatarFallback>
-            </Avatar>
-          )}
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <p className="text-sm text-pretty">
-              <span className="font-medium">{item.actor}</span> {item.action}
-              {item.target ? (
-                <>
-                  {' '}
-                  <span className="font-medium">{item.target}</span>
-                </>
-              ) : null}
-            </p>
-            {item.dateTime ? (
-              <time
-                dateTime={item.dateTime}
-                className="text-xs text-muted-foreground"
-              >
-                {item.time}
-              </time>
-            ) : (
-              <span className="text-xs text-muted-foreground">{item.time}</span>
-            )}
-          </div>
-        </li>
-      ))}
-    </ul>
-  )
+  const {
+    Badge,
+    buttonVariants,
+    Card,
+    CardContent,
+    Input,
+    Tabs,
+    TabsList,
+    TabsTrigger,
+  } = React.useContext(BlockUiContext)
 
   return (
     <Section
@@ -125,14 +95,55 @@ function ActivityFeed({
             ) : null}
           </div>
 
+          {search || filters ? (
+            <div data-slot="activity-controls" className="flex flex-col gap-4">
+              {search ? (
+                <Input
+                  type="search"
+                  aria-label={search.label}
+                  placeholder={search.placeholder}
+                  onChange={(event) =>
+                    search.onValueChange?.(event.target.value)
+                  }
+                  className="w-full"
+                />
+              ) : null}
+              {filters && filters.length > 0 ? (
+                <div data-slot="activity-filters">
+                  <Tabs
+                    defaultValue={defaultFilter ?? filters[0]?.value}
+                    onValueChange={(value) => onFilterChange?.(String(value))}
+                    className="gap-0"
+                  >
+                    <TabsList>
+                      {filters.map((filter) => (
+                        <TabsTrigger key={filter.value} value={filter.value}>
+                          {filter.label}
+                        </TabsTrigger>
+                      ))}
+                    </TabsList>
+                  </Tabs>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
           {items.length === 0 ? (
             emptyState
           ) : variant === 'card' ? (
             <Card data-slot="activity-card">
-              <CardContent>{list}</CardContent>
+              <CardContent>
+                <ActivityFeedList items={items} variant={variant} />
+              </CardContent>
             </Card>
+          ) : variant === 'plain' ? (
+            <div className="border-t border-border">
+              <ActivityFeedList items={items} variant={variant} />
+            </div>
           ) : (
-            <div className="border-t border-border">{list}</div>
+            <div data-slot="activity-stream">
+              <ActivityFeedList items={items} variant={variant} />
+            </div>
           )}
         </div>
       </Container>
@@ -141,4 +152,10 @@ function ActivityFeed({
 }
 
 export { ActivityFeed }
-export type { ActivityFeedProps, ActivityItem }
+export type {
+  ActivityFeedProps,
+  ActivityFilter,
+  ActivityItem,
+  ActivitySearch,
+  ActivityTag,
+}
