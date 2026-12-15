@@ -119,7 +119,7 @@ Add to `vite.config.ts`:
 Add to `src/index.css`:
 
 ```css
-@import "tailwindcss";
+@import 'tailwindcss';
 ```
 
 Add to `tsconfig.app.json` and `tsconfig.json` under `compilerOptions`:
@@ -144,3 +144,43 @@ bunx --bun shadcn@latest add button
 
 Init creates `components.json`, `src/components/ui/button.tsx`, `src/lib/utils.ts`, installs dependencies in `package.json`, and sets up theme tokens in `src/index.css`.
 
+## Prettier Install
+
+```bash
+bun add -d prettier
+```
+
+Create `.prettierrc`:
+
+```json
+{
+  "semi": false,
+  "singleQuote": true
+}
+```
+
+Create `.prettierignore`:
+
+```text
+dist
+node_modules
+bun.lock
+```
+
+Add to `package.json` scripts:
+
+```json
+"format": "prettier --write .",
+"format:check": "prettier --check ."
+```
+
+Add to `lefthook.yml`:
+
+```yaml
+pre-commit:
+  commands:
+    prettier:
+      glob: '*.{ts,tsx,js,jsx,json,css,md,html,yml,yaml}'
+      run: bunx prettier --write {staged_files}
+      stage_fixed: true
+```

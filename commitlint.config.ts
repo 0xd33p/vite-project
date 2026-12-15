@@ -3,12 +3,28 @@ import type { Rule, UserConfig } from '@commitlint/types'
 const headerPattern =
   /^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s+(\S.*)$/u
 
-const allowedIcons = ['✨', '🐛', '🚑', '📝', '♻️', '🎨', '⚡', '✅', '🔧', '📦', '👷', '⏪', '🔥']
+const allowedIcons = [
+  '✨',
+  '🐛',
+  '🚑',
+  '📝',
+  '♻️',
+  '🎨',
+  '⚡',
+  '✅',
+  '🔧',
+  '📦',
+  '👷',
+  '⏪',
+  '🔥',
+]
 
 const normalizeIcon = (icon: string) => icon.replace(/\uFE0F/g, '')
 const allowedIconSet = new Set(allowedIcons.map(normalizeIcon))
 
-const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+const graphemeSegmenter = new Intl.Segmenter(undefined, {
+  granularity: 'grapheme',
+})
 
 const headerIcon: Rule = ({ header }) => {
   const match = typeof header === 'string' ? headerPattern.exec(header) : null
