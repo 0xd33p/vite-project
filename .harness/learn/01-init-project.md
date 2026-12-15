@@ -99,60 +99,34 @@ bunx lefthook install
 
 ```bash
 bun add -d tailwindcss @tailwindcss/vite
+```
 
-cat > vite.config.ts <<'EOF'
-import { resolve } from 'node:path'
-import tailwindcss from '@tailwindcss/vite'
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+Add to `vite.config.ts`:
 
-export default defineConfig({
-  devtools: {
-    apply: 'serve',
-  },
-  plugins: [react(), tailwindcss()],
-  resolve: {
-    alias: {
-      '@': resolve(import.meta.dirname, './src'),
-    },
-  },
-})
-EOF
+```diff
++import { resolve } from 'node:path'
++import tailwindcss from '@tailwindcss/vite'
+ ...
+-  plugins: [react()],
++  plugins: [react(), tailwindcss()],
++  resolve: {
++    alias: {
++      '@': resolve(import.meta.dirname, './src'),
++    },
++  },
+```
 
-printf '@import "tailwindcss";\n' > src/index.css
+Add to `src/index.css`:
 
-cat > tsconfig.app.json <<'EOF'
-{
-  "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
-    "target": "es2023",
-    "lib": ["ES2023", "DOM"],
-    "module": "esnext",
-    "types": ["vite/client"],
-    "allowArbitraryExtensions": true,
-    "skipLibCheck": true,
+```css
+@import "tailwindcss";
+```
 
-    /* Bundler mode */
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
-    "moduleDetection": "force",
-    "noEmit": true,
-    "jsx": "react-jsx",
+Add to `tsconfig.app.json` under `compilerOptions`:
 
-    /* Linting */
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true,
-
-    /* Path aliases */
-    "paths": {
-      "@/*": ["./src/*"]
-    }
-  },
-  "include": ["src"]
+```json
+"paths": {
+  "@/*": ["./src/*"]
 }
-EOF
 ```
 
